@@ -25,6 +25,25 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.2.22                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.2.22</version>
+        <date>2026-12-06</date>
+        <fix>
+            <item>Czech, German, Spanish, Hungarian, Dutch and Norwegian name every Bible book correctly. 40 names had translated an English word instead of naming the book.</item>
+        </fix>
+        <change>
+            <item>The bundled CWM Scripture library is updated to 1.1.27.</item>
+        </change>
+        <language>
+            <item>French, Italian, Brazilian Portuguese, Russian, Japanese, Korean and Simplified Chinese show the Bible book names in their own language instead of English.</item>
+        </language>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.2.21                                                   -->
     <!-- ============================================================ -->
     <changelog>
