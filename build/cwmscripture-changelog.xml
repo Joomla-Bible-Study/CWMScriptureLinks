@@ -25,6 +25,22 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.2.23                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.2.23</version>
+        <date>2026-12-06</date>
+        <fix>
+            <item>Book names used before 1.2.22, such as Akte for Acts in German, are recognized again on sites in their own language, so scripture tags written with them link again.</item>
+        </fix>
+        <change>
+            <item>The bundled CWM Scripture library is updated to 1.1.28.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.2.22                                                   -->
     <!-- ============================================================ -->
     <changelog>
