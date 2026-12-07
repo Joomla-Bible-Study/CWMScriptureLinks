@@ -25,6 +25,23 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.2.24                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.2.24</version>
+        <date>2026-12-07</date>
+        <fix>
+            <item>The plugin settings now appear in the site language. Translations into 13 languages were in the package but were never installed.</item>
+            <item>Norwegian now loads on sites running the Joomla Norwegian language pack. It shipped under the tag no-NO, which no Joomla language pack uses, and now ships as nb-NO in both the plugin and the library.</item>
+        </fix>
+        <change>
+            <item>The bundled CWM Scripture library is updated to 1.1.29.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.2.23                                                   -->
     <!-- ============================================================ -->
     <changelog>
