@@ -25,6 +25,23 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.2.25                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.2.25</version>
+        <date>2026-12-07</date>
+        <fix>
+            <item>Scripture tags written as a range of whole chapters, such as John 3-4, now link and show chapters 3 to 4. Before, they were not recognized.</item>
+            <item>Bible Brain shows every chapter of a reference that spans chapters, such as John 3:16-4:2, instead of only the first.</item>
+        </fix>
+        <change>
+            <item>The bundled CWM Scripture library is updated to 1.1.30.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.2.24                                                   -->
     <!-- ============================================================ -->
     <changelog>
