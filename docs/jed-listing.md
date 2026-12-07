@@ -73,9 +73,10 @@ true and costs nothing, not because anything is owed.
 | Support | https://github.com/Joomla-Bible-Study/CWMScriptureLinks/issues |
 | Homepage | https://www.christianwebministries.org |
 
-> Check before submitting: the download URL should point at a page that shows the
-> current version. As of writing, `/downloads/latest-releases.html` lists 1.1.5
-> while the current package is 1.2.2.
+> Check before submitting: the download page should list the latest GitHub release.
+> JCH Optimize serves it from a page cache, so a copy cached before a release keeps
+> listing the previous version for a while. Add a cache-busting query, such as
+> `?nocache=<timestamp>`, to see what ARS serves now.
 
 ---
 
