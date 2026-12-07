@@ -17,7 +17,7 @@
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.2.24
  */
 
 namespace CWM\ScriptureLinks\Tests;
@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Guards how each manifest installs its language folder, and the folder names.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.2.24
  */
 final class LanguageInstallTest extends TestCase
 {
@@ -36,7 +36,7 @@ final class LanguageInstallTest extends TestCase
      * The plugin manifests, relative to the repository root.
      *
      * @var string[]
-     * @since __DEPLOY_VERSION__
+     * @since 1.2.24
      */
     private const array MANIFESTS = [
         'scripturelinks.xml',
@@ -48,7 +48,7 @@ final class LanguageInstallTest extends TestCase
      * Tags no Joomla language pack uses, each with the tag that pack does use.
      *
      * @var array<string, string>
-     * @since __DEPLOY_VERSION__
+     * @since 1.2.24
      */
     private const array UNPUBLISHED_TAGS = [
         'no-NO' => 'nb-NO',
@@ -59,7 +59,7 @@ final class LanguageInstallTest extends TestCase
      *
      * @return  string  Absolute path
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.24
      */
     private static function root(): string
     {
@@ -71,7 +71,7 @@ final class LanguageInstallTest extends TestCase
      *
      * @return  array<string, array{0: string}>  Manifest path, keyed by itself
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.24
      */
     public static function manifestProvider(): array
     {
@@ -89,7 +89,7 @@ final class LanguageInstallTest extends TestCase
      *
      * @return  array<string, array{0: string, 1: string}>  Language directory, relative to the repository root, and tag
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.24
      */
     public static function languageFolderProvider(): array
     {
@@ -115,7 +115,7 @@ final class LanguageInstallTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.24
      */
     #[DataProvider('manifestProvider')]
     public function testManifestInstallsEveryShippedLanguageFile(string $manifest): void
@@ -169,7 +169,7 @@ final class LanguageInstallTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.24
      */
     #[DataProvider('languageFolderProvider')]
     public function testFolderUsesATagJoomlaInstalls(string $languageDir, string $tag): void
@@ -190,7 +190,7 @@ final class LanguageInstallTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.24
      */
     #[DataProvider('languageFolderProvider')]
     public function testEveryFileCarriesItsFolderTag(string $languageDir, string $tag): void
