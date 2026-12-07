@@ -16,6 +16,7 @@
         <folder plugin="scripturelinks">services</folder>
         <folder>src</folder>
         <folder>tmpl</folder>
+        <folder>language</folder>
     </files>
 
     <languages folder="language">
