@@ -1201,7 +1201,7 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
 
         return self::linkReferences(
             $text,
-            array_keys(ScriptureHelper::getAbbreviations()),
+            self::bookNames(),
             function (string $reference) use ($version): string {
                 // Only a reference the library can read becomes a link.
                 return ScriptureHelper::parseReference($reference) === null
@@ -1212,12 +1212,37 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
     }
 
     /**
+     * The book names auto-detection looks for: English, and the site's language.
+     *
+     * The site's names come from library 1.1.32 and later. With an older library
+     * auto-detection finds English names alone, as it always did.
+     *
+     * @return  string[]  Book names and abbreviations, each once
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function bookNames(): array
+    {
+        $names = array_keys(ScriptureHelper::getAbbreviations());
+
+        if (method_exists(ScriptureHelper::class, 'getTranslatedBookNames')) {
+            $names = array_merge($names, array_keys(ScriptureHelper::getTranslatedBookNames()));
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
      * Replace each "Book Chapter[:Verse[-Verse]]" reference in the text with a link.
      *
      * A {bible} or {scripture} tag is left for processTags(), and nothing inside
      * an existing link, a script or style block, or a tag's own markup is
      * touched. Those are skipped with (*SKIP)(*FAIL): a lookbehind that tried to
      * do it had an unbounded length, which PCRE2 refuses to compile.
+     *
+     * Names are matched as UTF-8 and without regard to case, so "Ésaïe" and
+     * "ésaïe" are found, and a name only counts where a letter or digit of any
+     * script doesn't come right before it.
      *
      * @param   string    $text       The content
      * @param   string[]  $bookNames  Book names and abbreviations to look for
@@ -1238,7 +1263,7 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
             . '|<a\b.*?</a\s*>'
             . '|<[^>]*>'
             . ')(*SKIP)(*FAIL)'
-            . '|(?<!\w)(' . $books . ')\s+(\d{1,3})(?::(\d{1,3})(?:\s*-\s*(?:(\d{1,3}):)?(\d{1,3}))?)?\b#is';
+            . '|(?<![\p{L}\p{N}_])(' . $books . ')\s+(\d{1,3})(?::(\d{1,3})(?:\s*-\s*(?:(\d{1,3}):)?(\d{1,3}))?)?\b#isu';
 
         $result = preg_replace_callback($pattern, static fn (array $matches): string => $link($matches[0]), $text);
 

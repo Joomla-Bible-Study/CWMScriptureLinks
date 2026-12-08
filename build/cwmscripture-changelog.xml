@@ -25,6 +25,25 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.2.28                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.2.28</version>
+        <date>2026-12-07</date>
+        <addition>
+            <item>Auto mode finds references written with the book names of the site's language, such as Johannes 3:16 on a German site, including names that begin with an accented or non-Latin letter.</item>
+        </addition>
+        <fix>
+            <item>In Obadiah, Philemon, 2 John, 3 John and Jude, a reference such as Jude 5 means verse 5.</item>
+        </fix>
+        <change>
+            <item>The bundled CWM Scripture library is updated to 1.1.32.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.2.27                                                   -->
     <!-- ============================================================ -->
     <changelog>
