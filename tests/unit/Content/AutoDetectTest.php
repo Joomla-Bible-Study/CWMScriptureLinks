@@ -162,6 +162,80 @@ final class AutoDetectTest extends TestCase
     }
 
     /**
+     * A name in the site's language is found, whatever its case.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('A name in the site\'s language is found, whatever its case')]
+    public function testASiteLanguageNameIsFound(): void
+    {
+        self::link('Lesen Sie Johannes 3:16 heute.', ['johannes'], $found);
+
+        $this->assertSame(['Johannes 3:16'], $found);
+    }
+
+    /**
+     * A name that starts with a non-ASCII letter is found in either case.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('A non-ASCII name is found in either case')]
+    public function testANonAsciiNameIsFound(): void
+    {
+        self::link('Lisez Ésaïe 53:5 et ésaïe 40:31.', ['ésaïe'], $found);
+
+        $this->assertSame(['Ésaïe 53:5', 'ésaïe 40:31'], $found);
+    }
+
+    /**
+     * A letter of any script right before a name means it's part of a longer word.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('A letter of any script before a name blocks it')]
+    public function testALetterOfAnyScriptBlocksAName(): void
+    {
+        self::link('Бытие 1:1, но не аБытие 1:2', ['бытие'], $found);
+        $this->assertSame(['Бытие 1:1'], $found);
+
+        self::link('éJean 3:16', ['jean'], $found);
+        $this->assertSame([], $found);
+    }
+
+    /**
+     * The names looked for include the site language's, from the library.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     * @throws  \ReflectionException
+     */
+    #[TestDox('The names looked for include the site language\'s')]
+    public function testBookNamesIncludeTheSiteLanguage(): void
+    {
+        $names = (new \ReflectionMethod(ScriptureLinks::class, 'bookNames'))->invoke(null);
+
+        // The library keeps its English names lower-cased, as it compares them.
+        $this->assertContains('john', $names);
+        $this->assertContains('1 john', $names);
+
+        foreach (array_keys(ScriptureHelper::getTranslatedBookNames()) as $name) {
+            $this->assertContains($name, $names);
+        }
+
+        $this->assertSame(array_values(array_unique($names)), $names, 'Each name once.');
+    }
+
+    /**
      * When matching fails, the content comes back unchanged.
      *
      * A failed preg_replace_callback() returns null, which the string return type
