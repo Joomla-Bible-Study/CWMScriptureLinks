@@ -166,7 +166,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.28
      * @throws  \ReflectionException
      */
     #[TestDox('A name in the site\'s language is found, whatever its case')]
@@ -182,7 +182,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.28
      * @throws  \ReflectionException
      */
     #[TestDox('A non-ASCII name is found in either case')]
@@ -198,7 +198,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.28
      * @throws  \ReflectionException
      */
     #[TestDox('A letter of any script before a name blocks it')]
@@ -216,7 +216,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.28
      * @throws  \ReflectionException
      */
     #[TestDox('The names looked for include the site language\'s')]
