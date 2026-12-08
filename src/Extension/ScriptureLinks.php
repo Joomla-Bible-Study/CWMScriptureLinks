@@ -1219,7 +1219,7 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
      *
      * @return  string[]  Book names and abbreviations, each once
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.28
      */
     private static function bookNames(): array
     {
