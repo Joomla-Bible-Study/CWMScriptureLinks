@@ -1225,7 +1225,7 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
      *
      * @return  string  The content with each reference replaced, or unchanged if matching failed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.27
      */
     private static function linkReferences(string $text, array $bookNames, callable $link): string
     {

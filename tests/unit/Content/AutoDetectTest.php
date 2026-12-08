@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  * to compile. preg_replace_callback() returned null, and processAutoDetect()'s
  * string return type turned that into a TypeError on every page with content.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.2.27
  */
 final class AutoDetectTest extends TestCase
 {
@@ -33,7 +33,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  string  The content with each reference bracketed
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.27
      * @throws  \ReflectionException
      */
     private static function link(string $text, array $bookNames, ?array &$found = null): string
@@ -57,7 +57,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.27
      * @throws  \ReflectionException
      */
     #[TestDox('The pattern compiles and links a reference')]
@@ -72,7 +72,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.27
      * @throws  \ReflectionException
      */
     #[TestDox('The real book list finds verses, ranges, chapters and numbered books')]
@@ -92,7 +92,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.27
      * @throws  \ReflectionException
      */
     #[TestDox('An explicit tag is left whole for processTags()')]
@@ -115,7 +115,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.27
      * @throws  \ReflectionException
      */
     #[TestDox('Nothing inside an existing link is linked again')]
@@ -131,7 +131,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.27
      * @throws  \ReflectionException
      */
     #[TestDox('Markup, scripts and styles are not scanned')]
@@ -151,7 +151,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.27
      * @throws  \ReflectionException
      */
     #[TestDox('A book name that ends another word is not a reference')]
@@ -169,7 +169,7 @@ final class AutoDetectTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.27
      * @throws  \ReflectionException
      */
     #[TestDox('When matching fails, the content comes back unchanged')]
