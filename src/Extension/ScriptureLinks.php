@@ -301,13 +301,14 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
 
         $mode = $this->params->get('mode', 'tag');
 
-        // Always process explicit tags
-        $row->text = $this->processTags($row->text);
-
-        // Auto-detect mode: scan for untagged scripture references
+        // Auto-detect before the tags: it skips them while they are still tags,
+        // but would scan the reference and passage text they render into.
         if ($mode === 'auto') {
             $row->text = $this->processAutoDetect($row->text);
         }
+
+        // Always process explicit tags
+        $row->text = $this->processTags($row->text);
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -1196,33 +1197,58 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
      */
     private function processAutoDetect(string $text): string
     {
-        // Build regex from known book names and abbreviations
-        $abbreviations = ScriptureHelper::getAbbreviations();
-        $bookNames     = array_keys($abbreviations);
-
-        // Sort longest first to avoid partial matches
-        usort($bookNames, static fn ($a, $b) => \strlen($b) - \strlen($a));
-
-        $escapedBooks = array_map(static fn ($name) => preg_quote($name, '#'), $bookNames);
-        $booksPattern = implode('|', $escapedBooks);
-
-        // Match: "Book Chapter:Verse[-Verse]" patterns not already inside tags
-        $pattern = '#(?<!\{(?:bible|scripture)[^}]*\})(?<!\w)\b(' . $booksPattern . ')\s+(\d{1,3})(?::(\d{1,3})(?:\s*-\s*(?:(\d{1,3}):)?(\d{1,3}))?)?\b(?!\s*\{/(?:bible|scripture)\})#i';
-
         $version = $this->params->get('default_version', 'kjv');
 
-        return preg_replace_callback($pattern, function (array $matches) use ($version) {
-            $fullMatch = $matches[0];
-
-            // Verify it's a valid scripture reference
-            $ref = ScriptureHelper::parseReference($fullMatch);
-
-            if ($ref === null) {
-                return $fullMatch;
+        return self::linkReferences(
+            $text,
+            array_keys(ScriptureHelper::getAbbreviations()),
+            function (string $reference) use ($version): string {
+                // Only a reference the library can read becomes a link.
+                return ScriptureHelper::parseReference($reference) === null
+                    ? $reference
+                    : $this->buildScriptureLink($reference, $version);
             }
+        );
+    }
 
-            return $this->buildScriptureLink($fullMatch, $version);
-        }, $text);
+    /**
+     * Replace each "Book Chapter[:Verse[-Verse]]" reference in the text with a link.
+     *
+     * A {bible} or {scripture} tag is left for processTags(), and nothing inside
+     * an existing link, a script or style block, or a tag's own markup is
+     * touched. Those are skipped with (*SKIP)(*FAIL): a lookbehind that tried to
+     * do it had an unbounded length, which PCRE2 refuses to compile.
+     *
+     * @param   string    $text       The content
+     * @param   string[]  $bookNames  Book names and abbreviations to look for
+     * @param   callable  $link       Turns a reference's text into its replacement
+     *
+     * @return  string  The content with each reference replaced, or unchanged if matching failed
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function linkReferences(string $text, array $bookNames, callable $link): string
+    {
+        // Longest first, so "1 John" wins over "John".
+        usort($bookNames, static fn (string $a, string $b): int => \strlen($b) - \strlen($a));
+
+        $books   = implode('|', array_map(static fn (string $name): string => preg_quote($name, '#'), $bookNames));
+        $pattern = '#(?:\{(bible|scripture)\b[^}]*\}.*?\{/\1\}'
+            . '|<(script|style)\b.*?</\2\s*>'
+            . '|<a\b.*?</a\s*>'
+            . '|<[^>]*>'
+            . ')(*SKIP)(*FAIL)'
+            . '|(?<!\w)(' . $books . ')\s+(\d{1,3})(?::(\d{1,3})(?:\s*-\s*(?:(\d{1,3}):)?(\d{1,3}))?)?\b#is';
+
+        $result = preg_replace_callback($pattern, static fn (array $matches): string => $link($matches[0]), $text);
+
+        if ($result === null) {
+            Log::add('ScriptureLinks: auto-detection skipped: ' . preg_last_error_msg(), Log::WARNING, 'cwmscripture.bible');
+
+            return $text;
+        }
+
+        return $result;
     }
 
     /**
