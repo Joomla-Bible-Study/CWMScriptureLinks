@@ -25,6 +25,23 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.2.26                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.2.26</version>
+        <date>2026-12-07</date>
+        <fix>
+            <item>The plugin keeps its name, ScriptureLinks, in every language. In Czech, German, Norwegian and Dutch its title had been machine-translated, so it was hard to find in the plugin list.</item>
+            <item>When translation management has nothing serving its requests, the message names this plugin by its real title, "Content - ScriptureLinks".</item>
+        </fix>
+        <change>
+            <item>The bundled CWM Scripture library is updated to 1.1.31.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.2.25                                                   -->
     <!-- ============================================================ -->
     <changelog>
