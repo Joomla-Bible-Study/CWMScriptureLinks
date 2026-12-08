@@ -25,6 +25,20 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.2.27                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.2.27</version>
+        <date>2026-12-07</date>
+        <fix>
+            <item>With Mode set to Auto, pages with content no longer fail with an error: the pattern that finds references now compiles, and auto mode links references in the article text.</item>
+            <item>Auto mode leaves bible and scripture tags, existing links, scripts, styles and HTML attributes alone, and shows the article unchanged if finding references ever fails.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.2.26                                                   -->
     <!-- ============================================================ -->
     <changelog>
