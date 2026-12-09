@@ -39,6 +39,9 @@ jobs:
       lib-path: 'libraries/lib_cwmscripture'
       build-command: 'composer build'
       package-glob: 'build/dist/pkg_cwmscripture-*.zip'
+      # Added in cwm-build-tools v1.51.0. Checks the language .ini files the way
+      # Joomla reads them, through the lint:language script.
+      run-lint-language: true
   php83:
     name: PHP 8.3
     # The package supports PHP 8.3, and Proclaim, which bundles it, installs
