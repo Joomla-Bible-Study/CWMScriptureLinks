@@ -53,6 +53,7 @@
         "test:unit": "phpunit --testsuite unit",
         "lint": "php-cs-fixer fix --dry-run --diff",
         "lint:fix": "php-cs-fixer fix",
+        "lint:language": "cwm-lint-language",
         "lint:syntax": "find src plg_task_cwmscripture -type f -name '*.php' -print0 | xargs -0 -n 1 -P 8 php -l > /dev/null",
         "check": [
             "@lint:syntax",
