@@ -131,7 +131,7 @@ final class AjaxAccessTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.29
      */
     #[DataProvider('managementActions')]
     #[TestDox('An API request is refused, even from a user who may edit plugins ($_dataName)')]
@@ -250,7 +250,7 @@ final class AjaxAccessTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.29
      */
     #[TestDox('The system plugin does not serve getPassage')]
     public function testSystemPluginDoesNotServeTheTooltip(): void
@@ -266,7 +266,7 @@ final class AjaxAccessTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.29
      */
     #[TestDox('The system plugin subscribes to onAjaxCwmscripture, which the library\'s field checks for')]
     public function testSystemPluginSubscribesToItsAjaxEvent(): void
