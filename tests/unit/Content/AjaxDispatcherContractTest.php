@@ -1,7 +1,8 @@
 <?php
 
 /**
- * Every AJAX action this plugin advertises must resolve to a method that exists.
+ * Every AJAX action advertised must resolve to a method that exists, at an
+ * endpoint that is listening.
  *
  * The dispatcher looks its target up in a string map and calls it dynamically,
  * so a typo or a renamed handler is not a compile error — it is an Error at
@@ -9,6 +10,12 @@
  * written (CWMScriptureLinks#46): "Remove all translations" and "Clean up
  * provider" both answered a bodyless 500 and the admin UI simply hung, because
  * the handlers caught \Exception and an Error is not one.
+ *
+ * The map and its handlers live in the library's TranslationsManagerActions
+ * now. This plugin forwards to it and the scripture package's system plugin
+ * hosts it, so the checks run against the library class, plus one this move
+ * needs: com_ajax names its event after the URL's `plugin`, so each URL the
+ * library's field posts to must match an event a plugin subscribes to.
  *
  * @package    CWM.ScriptureLinks.Tests
  * @copyright  (C) 2026 CWM Team All rights reserved
@@ -19,7 +26,9 @@
 
 namespace CWM\ScriptureLinks\Tests\Content;
 
+use CWM\Library\Scripture\Ajax\TranslationsManagerActions;
 use CWM\Plugin\Content\ScriptureLinks\Extension\ScriptureLinks;
+use CWM\Plugin\System\Cwmscripture\Extension\Cwmscripture;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 
@@ -29,54 +38,51 @@ use PHPUnit\Framework\TestCase;
 final class AjaxDispatcherContractTest extends TestCase
 {
     /**
-     * Read the dispatcher map out of the source.
+     * Every com_ajax URL a source file names, as written.
      *
-     * It is a local variable inside the AJAX entry point, so it cannot be
-     * reached by reflection; parsing the array literal is what keeps this test
-     * honest about the map the running code actually uses.
+     * @param   string  $path  The source file to read
      *
-     * @return  array<string, string>  action => handler method
-     * @since 1.2.14
+     * @return  list<string>  The URLs
+     *
+     * @since   __DEPLOY_VERSION__
      */
-    private static function dispatchers(): array
+    private static function ajaxUrls(string $path): array
     {
-        $source = file_get_contents(\dirname(__DIR__, 3) . '/src/Extension/ScriptureLinks.php');
+        $source = file_get_contents($path);
+        self::assertIsString($source, $path . ' must be readable');
 
-        self::assertIsString($source, 'The plugin source must be readable');
+        preg_match_all("/'(index\.php\?option=com_ajax&[^']*)'/", $source, $urls);
 
-        $start = strpos($source, '$dispatchers = [');
-        self::assertNotFalse($start, 'The dispatcher map must still exist');
-
-        $end = strpos($source, '];', $start);
-        self::assertNotFalse($end, 'The dispatcher map must be a closed array literal');
-
-        preg_match_all(
-            "/'([a-zA-Z]+)'\s*=>\s*'([a-zA-Z]+)'/",
-            substr($source, $start, $end - $start),
-            $matches,
-            \PREG_SET_ORDER
-        );
-
-        $map = [];
-
-        foreach ($matches as $match) {
-            $map[$match[1]] = $match[2];
-        }
-
-        return $map;
+        return $urls[1];
     }
 
     /**
+     * Every action the content plugin answers: its own getPassage, and the
+     * translations manager's actions it forwards.
+     *
+     * @return  list<string>  The action names
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function contentPluginActions(): array
+    {
+        return ['getPassage', ...TranslationsManagerActions::RESULT_ACTIONS, ...array_keys(TranslationsManagerActions::JSON_ACTIONS)];
+    }
+
+    /**
+     * Every action in the dispatcher map resolves to a method that exists.
+     *
      * @return  void
-     * @since 1.2.14
+     *
+     * @since   1.2.14
      */
     #[TestDox('⚠️ Every advertised AJAX action resolves to a handler that exists')]
     public function testEveryDispatcherTargetExists(): void
     {
         $missing = [];
 
-        foreach (self::dispatchers() as $action => $handler) {
-            if (!method_exists(ScriptureLinks::class, $handler)) {
+        foreach (TranslationsManagerActions::JSON_ACTIONS as $action => $handler) {
+            if (!method_exists(TranslationsManagerActions::class, $handler)) {
                 $missing[] = $action . ' => ' . $handler . '()';
             }
         }
@@ -90,88 +96,101 @@ final class AjaxDispatcherContractTest extends TestCase
     }
 
     /**
-     * A scan that finds nothing proves nothing.
+     * The map was read, and covers the two actions from #46.
      *
      * @return  void
-     * @since 1.2.14
+     *
+     * @since   1.2.14
      */
     #[TestDox('The dispatcher map was actually read, and covers the two actions from #46')]
     public function testScanIsNotVacuous(): void
     {
-        $map = self::dispatchers();
-
-        self::assertGreaterThanOrEqual(8, \count($map), 'The dispatcher map should have been parsed');
-        self::assertArrayHasKey('removeAllTranslations', $map);
-        self::assertArrayHasKey('cleanupProvider', $map);
+        self::assertGreaterThanOrEqual(8, \count(TranslationsManagerActions::JSON_ACTIONS), 'The dispatcher map should have been read');
+        self::assertArrayHasKey('removeAllTranslations', TranslationsManagerActions::JSON_ACTIONS);
+        self::assertArrayHasKey('cleanupProvider', TranslationsManagerActions::JSON_ACTIONS);
     }
 
     /**
-     * Every com_ajax URL the plugin registers must name an action it handles.
-     *
-     * The tooltip's URL said `task=getPassage`. The dispatcher reads `action`,
-     * and had no passage handler either, so every tooltip on a site without
-     * Proclaim answered "Unknown action" (#62). The tests above only look at
-     * actions the map has, so they could not see a URL naming one it doesn't.
+     * Each URL the content plugin registers names an action it answers.
      *
      * @return  void
-     * @since   1.2.20
+     *
+     * @since   1.2.14
      */
     #[TestDox('⚠️ Every com_ajax URL the plugin registers names an action the dispatcher handles')]
     public function testRegisteredUrlsNameHandledActions(): void
     {
-        $source = (string) file_get_contents(\dirname(__DIR__, 3) . '/src/Extension/ScriptureLinks.php');
+        $urls = self::ajaxUrls((string) (new \ReflectionClass(ScriptureLinks::class))->getFileName());
+        self::assertNotEmpty($urls, 'The tooltip URL, at least, should have been found');
 
-        preg_match_all("/'(index\.php\?option=com_ajax&plugin=scripturelinks[^']*)'/", $source, $urls);
-
-        self::assertNotEmpty($urls[1], 'The tooltip URL, at least, should have been found');
-
-        // The POST actions of the plugin's own Translations Manager tab are
-        // dispatched before the map, from their own list.
-        $handled = array_keys(self::dispatchers());
-
-        if (preg_match('/\$pluginActions = \[([^\]]*)\]/', $source, $list)) {
-            preg_match_all("/'([a-zA-Z]+)'/", $list[1], $names);
-            $handled = array_merge($handled, $names[1]);
-        }
-
-        foreach ($urls[1] as $url) {
+        foreach ($urls as $url) {
             parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
 
             self::assertArrayNotHasKey('task', $query, $url . ': the dispatcher reads `action`, so `task` gets "Unknown action"');
             self::assertArrayHasKey('action', $query, $url . ' names no action');
-            self::assertContains($query['action'], $handled, $url . ' names an action the dispatcher does not handle');
+            self::assertContains($query['action'], self::contentPluginActions(), $url . ' names an action the dispatcher does not handle');
         }
     }
 
     /**
-     * The handlers answer with JSON, so they must catch \Throwable — an Error
-     * from a missing or renamed library method is not an \Exception, and a
-     * handler that only catches \Exception lets it escape as a bodyless 500.
+     * Each endpoint the library's field posts to reaches a plugin that
+     * subscribes to the event com_ajax dispatches for it.
      *
      * @return  void
-     * @since 1.2.14
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[TestDox('⚠️ Each endpoint the translations manager posts to is an event its plugin subscribes to')]
+    public function testFieldEndpointsReachASubscribedEvent(): void
+    {
+        // Read by path: loading the field needs Joomla's form classes.
+        $library = \dirname((string) (new \ReflectionClass(TranslationsManagerActions::class))->getFileName(), 2);
+        $hosts   = ['system' => Cwmscripture::class, 'content' => ScriptureLinks::class];
+        $urls    = self::ajaxUrls($library . '/Field/TranslationsmanagerField.php');
+
+        self::assertCount(2, $urls, 'The field should name the system plugin and the content plugin');
+
+        foreach ($urls as $url) {
+            parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
+
+            self::assertArrayHasKey($query['group'] ?? '', $hosts, $url . ' names a group no plugin here is in');
+
+            // com_ajax dispatches 'onAjax' . ucfirst(plugin) to the group it imports.
+            $event = 'onAjax' . ucfirst((string) ($query['plugin'] ?? ''));
+            $host  = $hosts[$query['group']];
+
+            self::assertArrayHasKey($event, $host::getSubscribedEvents(), $url . ' dispatches ' . $event . ', which ' . $host . ' does not subscribe to');
+            self::assertTrue(method_exists($host, $host::getSubscribedEvents()[$event]), $host . ' subscribes ' . $event . ' to a method that does not exist');
+        }
+    }
+
+    /**
+     * Handlers that answer with JSON catch Throwable, so an Error still gets
+     * a JSON body.
+     *
+     * @return  void
+     *
+     * @since   1.2.14
      */
     #[TestDox('AJAX handlers catch Throwable, so a fatal becomes a JSON error')]
     public function testAjaxHandlersCatchThrowable(): void
     {
-        $source = file_get_contents(\dirname(__DIR__, 3) . '/src/Extension/ScriptureLinks.php');
+        $file   = file((string) (new \ReflectionClass(TranslationsManagerActions::class))->getFileName());
+        $caught = 0;
 
-        self::assertIsString($source);
+        self::assertIsArray($file);
 
-        foreach (self::dispatchers() as $action => $handler) {
-            $start = strpos($source, 'function ' . $handler . '(');
-
-            if ($start === false) {
-                continue;
-            }
-
-            $body = substr($source, $start, 4000);
+        foreach (TranslationsManagerActions::JSON_ACTIONS as $handler) {
+            $method = new \ReflectionMethod(TranslationsManagerActions::class, $handler);
+            $body   = implode('', \array_slice($file, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
 
             // Only assert on handlers that actually catch something; a handler
             // with no try/catch is a separate concern from catching too narrowly.
             if (!str_contains($body, 'catch (')) {
                 continue;
             }
+
+            $caught++;
 
             self::assertStringNotContainsString(
                 'catch (\Exception $e)',
@@ -180,5 +199,7 @@ final class AjaxDispatcherContractTest extends TestCase
                 . 'library method is not an \\Exception and would escape as a 500 with no body.'
             );
         }
+
+        self::assertGreaterThanOrEqual(8, $caught, 'The handlers should have been read');
     }
 }
