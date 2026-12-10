@@ -25,6 +25,24 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.2.29                                                   -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.2.29</version>
+        <date>2026-12-10</date>
+        <change>
+            <item>Translation management runs through the System - CWM Scripture Protection plugin, so turning off the ScriptureLinks content plugin no longer turns it off.</item>
+            <item>Includes CWM Scripture library 1.1.33.</item>
+        </change>
+        <fix>
+            <item>Messages from downloading, updating and removing translations show text instead of raw language keys on the ScriptureLinks settings page.</item>
+            <item>The count under the translations list and the usage badge show their numbers instead of %d.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.2.28                                                   -->
     <!-- ============================================================ -->
     <changelog>
