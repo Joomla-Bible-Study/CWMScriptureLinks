@@ -122,7 +122,7 @@ final class Cwmscripture extends CMSPlugin implements SubscriberInterface
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.29
      */
     public function onAjaxCwmscripture(Event $event): void
     {

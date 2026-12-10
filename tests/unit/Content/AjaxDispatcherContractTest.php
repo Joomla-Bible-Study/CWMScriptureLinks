@@ -44,7 +44,7 @@ final class AjaxDispatcherContractTest extends TestCase
      *
      * @return  list<string>  The URLs
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.29
      */
     private static function ajaxUrls(string $path): array
     {
@@ -62,7 +62,7 @@ final class AjaxDispatcherContractTest extends TestCase
      *
      * @return  list<string>  The action names
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.29
      */
     private static function contentPluginActions(): array
     {
@@ -138,7 +138,7 @@ final class AjaxDispatcherContractTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.2.29
      */
     #[TestDox('⚠️ Each endpoint the translations manager posts to is an event its plugin subscribes to')]
     public function testFieldEndpointsReachASubscribedEvent(): void
