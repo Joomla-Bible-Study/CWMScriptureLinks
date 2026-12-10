@@ -8,7 +8,10 @@
 
 namespace CWM\Plugin\System\Cwmscripture\Extension;
 
+use CWM\Library\Scripture\Ajax\TranslationsManagerActions;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -17,7 +20,14 @@ use Joomla\Event\SubscriberInterface;
 
 /**
  * Protects locally downloaded Bibles from the scripture library's legacy
- * uninstall SQL.
+ * uninstall SQL, and serves the translations manager's actions.
+ *
+ * The second job came later and is the short one: the library's
+ * TranslationsManagerActions does the work, and this plugin only routes
+ * com_ajax to it. It used to be the ScriptureLinks content plugin's job, but a
+ * site that turns off `{scripture}` tags turned off translation management
+ * with it, Proclaim's Admin Center included. The package's installer enables
+ * this plugin, and nothing about tags touches it.
  *
  * lib_cwmscripture up to 1.1.4 declared `<uninstall><sql>` pointing at DROP
  * TABLE statements. Joomla's LibraryAdapter uninstalls the installed library
@@ -91,7 +101,40 @@ final class Cwmscripture extends CMSPlugin implements SubscriberInterface
             // checkExtensionInFilesystem(), by which point the tables are gone.
             'onExtensionBeforeUpdate'  => 'onExtensionBeforeInstaller',
             'onExtensionBeforeInstall' => 'onExtensionBeforeInstaller',
+
+            // com_ajax's event for plugin=cwmscripture: the translations
+            // manager's actions. The library's field posts here once this
+            // method exists (TranslationsmanagerField::systemPluginServes()).
+            'onAjaxCwmscripture' => 'onAjaxCwmscripture',
         ];
+    }
+
+    /**
+     * Serve the translations manager's actions.
+     *
+     * Routed via `com_ajax`: `index.php?option=com_ajax&plugin=cwmscripture
+     * &group=system&format=json&action={action}`. The library checks the user
+     * first: administrator only, with `core.manage` and `core.edit` on
+     * com_plugins. That matters here, because a system plugin loads on the
+     * site and in the API as well.
+     *
+     * @param   Event  $event  com_ajax's event, whose result the result-wrapped actions add to
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function onAjaxCwmscripture(Event $event): void
+    {
+        $app = $this->getApplication() ?? Factory::getApplication();
+
+        (new TranslationsManagerActions())->handle(
+            $app,
+            $app->getInput()->getCmd('action', ''),
+            static function (array $result) use ($event): void {
+                $event->addResult($result);
+            }
+        );
     }
 
     /**
