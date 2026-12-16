@@ -13,8 +13,8 @@ The `pkg_cwmscripture` package installs four extensions:
 
 ## Requirements
 
-- PHP 8.3+
-  - PHP 8.3 is supported until Proclaim 11 is released. From then on, the CWM extensions, this one included, require PHP 8.4 or later.
+- PHP 8.4+
+  - ScriptureLinks 1.2.29 is the last release for PHP 8.3, for sites that stay on Proclaim 10.x.
 - Joomla 5.x or 6.x
 
 ## Installation
