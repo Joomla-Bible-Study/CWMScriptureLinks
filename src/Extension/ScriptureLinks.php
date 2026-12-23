@@ -221,16 +221,7 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
                 $result = $this->fetchPassage($ref, $version);
 
                 if ($result !== null) {
-                    // The tooltip writes both into the popover as HTML. The text
-                    // is the provider's verse markup, as inline mode prints it;
-                    // the copyright is plain text, escaped as inline mode does,
-                    // followed by the credit its source asks for, if any.
-                    $reply = [
-                        'success'     => true,
-                        'text'        => $result->text,
-                        'copyright'   => self::tooltipCopyright($result),
-                        'translation' => $version,
-                    ];
+                    $reply = self::passageReply($result, $version);
                 }
             }
         } catch (\Throwable $e) {
@@ -562,18 +553,30 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * The tooltip's copyright line: the escaped copyright, then the credit
-     * the passage's source asks for, such as API.Bible's.
+     * The tooltip's reply for a passage with text.
      *
-     * @param   BiblePassageResult  $result  The passage
+     * The tooltip writes the text, copyright and credit into the popover as
+     * HTML. The text is the provider's verse markup, as inline mode prints
+     * it; the copyright is plain text, escaped as inline mode does. The credit
+     * is the one the passage's source asks for, such as API.Bible's linked
+     * credit, as the library's renderer builds it, or empty.
      *
-     * @return  string  HTML for the tooltip's copyright line
+     * @param   BiblePassageResult  $result   The passage
+     * @param   string              $version  The version asked for
+     *
+     * @return  array<string, mixed>
      *
      * @since  1.2.30
      */
-    private static function tooltipCopyright(BiblePassageResult $result): string
+    private static function passageReply(BiblePassageResult $result, string $version): array
     {
-        return trim(htmlspecialchars($result->copyright) . ' ' . ScriptureRenderer::creditHtml($result));
+        return [
+            'success'     => true,
+            'text'        => $result->text,
+            'copyright'   => htmlspecialchars($result->copyright),
+            'credit'      => ScriptureRenderer::creditHtml($result),
+            'translation' => $version,
+        ];
     }
 
     /**

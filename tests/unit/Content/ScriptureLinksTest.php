@@ -123,21 +123,25 @@ final class ScriptureLinksTest extends TestCase
     }
 
     /**
-     * The tooltip's copyright line escapes the copyright and adds the credit;
-     * passages from other sources get the escaped copyright alone.
+     * The tooltip's reply keeps the copyright as escaped text and carries the
+     * credit in its own field, which the library's tooltip and version
+     * switcher show; passages from other sources send an empty credit.
      *
      * @since 1.2.30
      */
-    public function testTooltipCopyrightCarriesTheCredit(): void
+    public function testTooltipReplyCarriesTheCreditSeparately(): void
     {
-        $method = $this->privateMethod('tooltipCopyright');
+        $method = $this->privateMethod('passageReply');
 
         $credited             = new BiblePassageResult(text: 'Text', copyright: 'A & B');
         $credited->creditName = 'API.Bible';
         $credited->creditUrl  = 'https://api.bible';
 
-        $this->assertStringStartsWith('A &amp; B <span class="scripture-credit">', $method->invoke(null, $credited));
-        $this->assertSame('A &amp; B', $method->invoke(null, new BiblePassageResult(text: 'Text', copyright: 'A & B')));
+        $reply = $method->invoke(null, $credited, 'kjv');
+
+        $this->assertSame('A &amp; B', $reply['copyright']);
+        $this->assertStringContainsString('<a href="https://api.bible" target="_blank" rel="noopener">API.Bible</a>', $reply['credit']);
+        $this->assertSame('', $method->invoke(null, new BiblePassageResult(text: 'Text', copyright: 'A & B'), 'kjv')['credit']);
     }
 
     private function privateMethod(string $name): \ReflectionMethod
