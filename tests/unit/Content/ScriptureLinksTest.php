@@ -8,6 +8,8 @@
 
 namespace CWM\ScriptureLinks\Tests\Content;
 
+use CWM\Library\Scripture\Bible\BiblePassageResult;
+use CWM\Library\Scripture\Renderer\ScriptureRenderer;
 use CWM\Plugin\Content\ScriptureLinks\Extension\ScriptureLinks;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -93,6 +95,53 @@ final class ScriptureLinksTest extends TestCase
         $this->assertStringContainsString('data-bible-version="web"', $html);
         $this->assertStringNotContainsString('data-bible-version="kjv"', $html);
         $this->assertStringContainsString('data-scripture-ref="John 3:16"', $html);
+    }
+
+    /**
+     * API.Bible's terms ask for a visible credit with a link. Inline and popup
+     * passages show the library's copyright block, which carries it.
+     *
+     * @since 1.2.30
+     */
+    public function testInlinePassageShowsTheApiBibleCredit(): void
+    {
+        $result             = new BiblePassageResult(text: '<p>For God so loved the world</p>', copyright: 'Public Domain');
+        $result->creditName = 'API.Bible';
+        $result->creditUrl  = 'https://api.bible';
+
+        $html = $this->privateMethod('renderPassage')->invoke(
+            $this->stubPlugin(),
+            'John 3:16',
+            $result->text,
+            ScriptureRenderer::copyrightHtml($result),
+            'inline',
+            'kjv'
+        );
+
+        $this->assertStringContainsString('<div class="scripture-copyright">Public Domain <span class="scripture-credit">', $html);
+        $this->assertStringContainsString('<a href="https://api.bible" target="_blank" rel="noopener">API.Bible</a>', $html);
+    }
+
+    /**
+     * The tooltip's reply keeps the copyright as escaped text and carries the
+     * credit in its own field, which the library's tooltip and version
+     * switcher show; passages from other sources send an empty credit.
+     *
+     * @since 1.2.30
+     */
+    public function testTooltipReplyCarriesTheCreditSeparately(): void
+    {
+        $method = $this->privateMethod('passageReply');
+
+        $credited             = new BiblePassageResult(text: 'Text', copyright: 'A & B');
+        $credited->creditName = 'API.Bible';
+        $credited->creditUrl  = 'https://api.bible';
+
+        $reply = $method->invoke(null, $credited, 'kjv');
+
+        $this->assertSame('A &amp; B', $reply['copyright']);
+        $this->assertStringContainsString('<a href="https://api.bible" target="_blank" rel="noopener">API.Bible</a>', $reply['credit']);
+        $this->assertSame('', $method->invoke(null, new BiblePassageResult(text: 'Text', copyright: 'A & B'), 'kjv')['credit']);
     }
 
     private function privateMethod(string $name): \ReflectionMethod
