@@ -17,6 +17,7 @@ use CWM\Library\Scripture\Bible\BiblePassageResult;
 use CWM\Library\Scripture\Bible\BibleProviderFactory;
 use CWM\Library\Scripture\Helper\ScriptureHelper;
 use CWM\Library\Scripture\Helper\ScriptureReference;
+use CWM\Library\Scripture\Renderer\ScriptureRenderer;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -222,11 +223,12 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
                 if ($result !== null) {
                     // The tooltip writes both into the popover as HTML. The text
                     // is the provider's verse markup, as inline mode prints it;
-                    // the copyright is plain text, escaped as inline mode does.
+                    // the copyright is plain text, escaped as inline mode does,
+                    // followed by the credit its source asks for, if any.
                     $reply = [
                         'success'     => true,
                         'text'        => $result->text,
-                        'copyright'   => htmlspecialchars($result->copyright),
+                        'copyright'   => self::tooltipCopyright($result),
                         'translation' => $version,
                     ];
                 }
@@ -493,7 +495,7 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
         $result = $this->fetchPassage($ref, $version);
 
         if ($result !== null) {
-            return $this->renderPassage($referenceText, $result->text, $result->copyright, $display, $version);
+            return $this->renderPassage($referenceText, $result->text, ScriptureRenderer::copyrightHtml($result), $display, $version);
         }
 
         // Fallback: return the reference as styled plain text
@@ -560,26 +562,35 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
     }
 
     /**
+     * The tooltip's copyright line: the escaped copyright, then the credit
+     * the passage's source asks for, such as API.Bible's.
+     *
+     * @param   BiblePassageResult  $result  The passage
+     *
+     * @return  string  HTML for the tooltip's copyright line
+     *
+     * @since  1.2.30
+     */
+    private static function tooltipCopyright(BiblePassageResult $result): string
+    {
+        return trim(htmlspecialchars($result->copyright) . ' ' . ScriptureRenderer::creditHtml($result));
+    }
+
+    /**
      * Render a scripture passage in the configured display mode.
      *
-     * @param   string  $reference  Human-readable reference
-     * @param   string  $text       Passage text (may contain HTML)
-     * @param   string  $copyright  Copyright notice
-     * @param   string  $display    Display mode: 'tooltip', 'inline', 'popup'
-     * @param   string  $version    Bible version the text was fetched in
+     * @param   string  $reference      Human-readable reference
+     * @param   string  $text           Passage text (may contain HTML)
+     * @param   string  $copyrightHtml  The copyright block, from ScriptureRenderer::copyrightHtml()
+     * @param   string  $display        Display mode: 'tooltip', 'inline', 'popup'
+     * @param   string  $version        Bible version the text was fetched in
      *
      * @return  string  HTML output
      *
      * @since  1.0.0
      */
-    private function renderPassage(string $reference, string $text, string $copyright, string $display, string $version): string
+    private function renderPassage(string $reference, string $text, string $copyrightHtml, string $display, string $version): string
     {
-        $copyrightHtml = '';
-
-        if (!empty($copyright)) {
-            $copyrightHtml = '<div class="scripture-copyright">' . htmlspecialchars($copyright) . '</div>';
-        }
-
         switch ($display) {
             case 'tooltip':
                 // Render as a Bootstrap 5 popover link that the
