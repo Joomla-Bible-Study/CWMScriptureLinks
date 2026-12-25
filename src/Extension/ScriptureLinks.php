@@ -529,9 +529,20 @@ class ScriptureLinks extends CMSPlugin implements SubscriberInterface
             'provider_api_bible' => $this->params->get('provider_api_bible', 0),
             'api_bible_api_key'  => $this->params->get('api_bible_api_key', ''),
             'gdpr_mode'          => $this->params->get('gdpr_mode', 0),
+            'cache_days'         => $this->params->get('cache_days', 30),
         ]);
 
         try {
+            // The library serves one copy per text: a saved "engkjv" is answered
+            // by the site's own KJV when it has one. No fallback to another
+            // translation here; the link shows the passage or nothing.
+            if (method_exists(BibleProviderFactory::class, 'lookup')) {
+                $lookup = BibleProviderFactory::lookup($queryRef, $version, $providerParams, null, false);
+
+                return $lookup->hasText() ? $lookup->result : null;
+            }
+
+            // A library older than the one this plugin ships with.
             $provider = BibleProviderFactory::getProviderForTranslation($version, $providerParams);
 
             $cacheDays = (int) $this->params->get('cache_days', 30);
