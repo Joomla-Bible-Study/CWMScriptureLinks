@@ -80,7 +80,7 @@ final class CwmscriptureTaskPluginTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.1
      */
     public function testUpdateTranslationsRoutineAndForm(): void
     {
