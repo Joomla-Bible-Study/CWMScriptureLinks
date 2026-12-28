@@ -20,17 +20,17 @@
  * answers checkToken() with Session::$tokenValid, so a test can model a
  * request that carries the page's token, as an attacker's would.
  *
- * @package    CWM.ScriptureLinks.Tests
+ * @package    CWM.Plugin.Content.Cwmscripture.Tests
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  *
  * @since  1.2.20
  */
 
-namespace CWM\ScriptureLinks\Tests\Content;
+namespace CWM\Plugin\Content\Cwmscripture\Tests\Content;
 
 use CWM\Library\Scripture\Ajax\TranslationsManagerActions;
-use CWM\Plugin\Content\ScriptureLinks\Extension\ScriptureLinks;
+use CWM\Plugin\Content\Cwmscripture\Extension\Cwmscripture as ContentPlugin;
 use CWM\Plugin\System\Cwmscripture\Extension\Cwmscripture;
 use Joomla\CMS\Session\Session;
 use Joomla\Event\Event;
@@ -74,7 +74,7 @@ final class AjaxAccessTest extends TestCase
     {
         $cases = [];
 
-        foreach (['content', 'system'] as $host) {
+        foreach (['system'] as $host) {
             foreach ([...TranslationsManagerActions::RESULT_ACTIONS, ...array_keys(TranslationsManagerActions::JSON_ACTIONS)] as $action) {
                 $cases["$host: $action"] = [$host, $action];
             }
@@ -172,7 +172,7 @@ final class AjaxAccessTest extends TestCase
     {
         $cases = [];
 
-        foreach (['content', 'system'] as $host) {
+        foreach (['system'] as $host) {
             // Joomla's default Manager group: core.edit is granted site-wide,
             // core.manage only to Administrators, so Managers can't open the
             // plugin manager. core.edit alone must not be enough.
@@ -245,20 +245,40 @@ final class AjaxAccessTest extends TestCase
     }
 
     /**
-     * The system plugin doesn't serve the tooltip: it hosts only the
-     * translations manager.
+     * The system plugin leaves the tooltip to the content plugin: com_ajax
+     * sends both the same event, so it must answer nothing for getPassage.
      *
      * @return  void
      *
      * @since   1.2.29
      */
-    #[TestDox('The system plugin does not serve getPassage')]
+    #[TestDox('The system plugin answers nothing for getPassage')]
     public function testSystemPluginDoesNotServeTheTooltip(): void
     {
         Session::$tokenValid = true;
 
-        self::assertSame('Unknown action', self::dispatch('system', 'getPassage', 'administrator', self::user(self::PLUGIN_EDITOR))['message']);
-        self::assertSame('JLIB_APPLICATION_ERROR_ACCESS_FORBIDDEN', self::dispatch('system', 'getPassage', 'site', self::user(guest: true))['message']);
+        self::assertSame(['kind' => 'silent', 'output' => ''], self::dispatch('system', 'getPassage', 'administrator', self::user(self::PLUGIN_EDITOR), true));
+        self::assertSame(['kind' => 'silent', 'output' => ''], self::dispatch('system', 'getPassage', 'site', self::user(guest: true), true));
+    }
+
+    /**
+     * The content plugin leaves the translations manager to the system
+     * plugin, which hears the same event.
+     *
+     * @param   string  $host    Unused; the provider's host column
+     * @param   string  $action  The action
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    #[DataProvider('managementActions')]
+    #[TestDox('The content plugin answers nothing for $action')]
+    public function testContentPluginLeavesManagementActionsAlone(string $host, string $action): void
+    {
+        Session::$tokenValid = true;
+
+        self::assertSame(['kind' => 'silent', 'output' => ''], self::dispatch('content', $action, 'administrator', self::user(self::PLUGIN_EDITOR), true));
     }
 
     /**
@@ -282,7 +302,7 @@ final class AjaxAccessTest extends TestCase
      *
      * @since   1.2.20
      */
-    #[TestDox('The action list covers both kinds of action, at both hosts')]
+    #[TestDox('The action list covers both kinds of action, at the system plugin')]
     public function testActionListIsNotVacuous(): void
     {
         $actions = array_unique(array_column(self::managementActions(), 1));
@@ -294,7 +314,7 @@ final class AjaxAccessTest extends TestCase
             self::assertContains($action, $actions);
         }
 
-        self::assertSame(['content', 'system'], array_values(array_unique(array_column(self::managementActions(), 0))));
+        self::assertSame(['system'], array_values(array_unique(array_column(self::managementActions(), 0))));
     }
 
     /**
@@ -352,16 +372,17 @@ final class AjaxAccessTest extends TestCase
     /**
      * Send one action to a host and report how it answered.
      *
-     * @param   string       $host    content or system
-     * @param   string       $action  The action requested
-     * @param   string       $client  The application the request comes from
-     * @param   object|null  $user    The user
+     * @param   string       $host           content or system
+     * @param   string       $action         The action requested
+     * @param   string       $client         The application the request comes from
+     * @param   object|null  $user           The user
+     * @param   bool         $mayStaySilent  Whether answering nothing is an outcome, not a failure
      *
-     * @return  array{kind: string, message: string, code: int}  How the host answered
+     * @return  array<string, mixed>  How the host answered
      *
      * @since   1.2.20
      */
-    private static function dispatch(string $host, string $action, string $client, ?object $user): array
+    private static function dispatch(string $host, string $action, string $client, ?object $user, bool $mayStaySilent = false): array
     {
         $closed = new class ('closed') extends \RuntimeException {};
         $app    = new class ($action, $client, $user, $closed) {
@@ -409,8 +430,8 @@ final class AjaxAccessTest extends TestCase
         };
 
         if ($host === 'content') {
-            $plugin = new ScriptureLinks(null, ['params' => ['default_version' => 'kjv', 'gdpr_mode' => 1]]);
-            $method = 'onAjaxScripturelinks';
+            $plugin = new ContentPlugin(null, ['params' => ['default_version' => 'kjv', 'gdpr_mode' => 1]]);
+            $method = 'onAjaxCwmscripture';
         } else {
             $plugin = (new \ReflectionClass(Cwmscripture::class))->newInstanceWithoutConstructor();
             $method = 'onAjaxCwmscripture';
@@ -426,6 +447,10 @@ final class AjaxAccessTest extends TestCase
             $thrown = $e;
         } finally {
             $output = (string) ob_get_clean();
+        }
+
+        if ($thrown === null && $mayStaySilent) {
+            return ['kind' => 'silent', 'output' => $output];
         }
 
         self::assertNotNull($thrown, $action . ' returned without answering: the request must be closed, or refused');

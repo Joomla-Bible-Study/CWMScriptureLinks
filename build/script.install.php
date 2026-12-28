@@ -3,7 +3,7 @@
 /**
  * Package installer script for pkg_cwmscripture.
  *
- * @package    CWM.ScriptureLinks
+ * @package    CWM.Plugin.Content.Cwmscripture
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  * @since      1.2.0
@@ -15,10 +15,12 @@
 
 use CWM\Library\Scripture\Installer\ConsumerRegistry;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScriptInterface;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 
 /**
  * Returns an anonymous class implementing InstallerScriptInterface.
@@ -63,7 +65,133 @@ return new class () implements InstallerScriptInterface {
         // disabled by default — see the method docblock.
         $this->enablePlugin('cwmscripture', 'system');
 
+        if ($type !== 'uninstall') {
+            $this->moveFromEarlierElement();
+        }
+
         return true;
+    }
+
+    /**
+     * Move a site from the content plugin's earlier element to its current one.
+     *
+     * Earlier releases installed the content plugin as plg_content_scripturelinks,
+     * an element another, unrelated extension also uses. That plugin is ours only
+     * when its manifest names a CWM namespace. When it is, its settings and
+     * enabled state go to plg_content_cwmscripture, with {bible} tags kept on so
+     * content that uses them still renders, and it is uninstalled. When another
+     * extension's plugin has that element, it is left alone and only mentioned.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function moveFromEarlierElement(): void
+    {
+        $app = Factory::getApplication();
+
+        try {
+            $db    = Factory::getContainer()->get(DatabaseInterface::class);
+            $query = $db->createQuery()
+                ->select($db->quoteName(['extension_id', 'element', 'enabled', 'params', 'manifest_cache']))
+                ->from($db->quoteName('#__extensions'))
+                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+                ->where($db->quoteName('folder') . ' = ' . $db->quote('content'))
+                ->whereIn($db->quoteName('element'), ['scripturelinks', 'cwmscripture'], ParameterType::STRING);
+            $db->setQuery($query);
+            $rows = array_column($db->loadAssocList() ?: [], null, 'element');
+        } catch (\Throwable $e) {
+            Log::add('pkg_cwmscripture: could not read the content plugins — ' . $e->getMessage(), Log::WARNING, 'jerror');
+
+            return;
+        }
+
+        $earlier = $rows['scripturelinks'] ?? null;
+        $current = $rows['cwmscripture'] ?? null;
+
+        if ($earlier === null || $current === null) {
+            return;
+        }
+
+        if (!self::isCwmBuild((string) $earlier['manifest_cache'])) {
+            if ((int) $earlier['enabled'] === 1) {
+                $app->enqueueMessage(
+                    'Another plugin named ScriptureLinks is enabled on this site. CWM Scripture leaves {bible} tags to it; '
+                    . 'its own tag is {scripture}. Its option "Handle {bible} tags" is off.',
+                    'notice'
+                );
+            }
+
+            return;
+        }
+
+        $params = json_decode((string) $earlier['params'], true);
+        $params = \is_array($params) ? $params : [];
+
+        $params['bible_tags'] = 1;
+
+        try {
+            $query = $db->createQuery()
+                ->update($db->quoteName('#__extensions'))
+                ->set($db->quoteName('params') . ' = ' . $db->quote(json_encode($params, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)))
+                ->set($db->quoteName('enabled') . ' = ' . (int) $earlier['enabled'])
+                ->where($db->quoteName('extension_id') . ' = ' . (int) $current['extension_id']);
+            $db->setQuery($query)->execute();
+
+            // The earlier plugin was a child of this package, which blocks
+            // removing children one at a time; it isn't one any more.
+            $query = $db->createQuery()
+                ->update($db->quoteName('#__extensions'))
+                ->set($db->quoteName('package_id') . ' = 0')
+                ->set($db->quoteName('enabled') . ' = 0')
+                ->where($db->quoteName('extension_id') . ' = ' . (int) $earlier['extension_id']);
+            $db->setQuery($query)->execute();
+        } catch (\Throwable $e) {
+            Log::add('pkg_cwmscripture: could not move the content plugin\'s settings — ' . $e->getMessage(), Log::WARNING, 'jerror');
+            $app->enqueueMessage(
+                'CWM Scripture could not copy the settings of the earlier Content - ScriptureLinks plugin. '
+                . 'Check the CWM Scripture content plugin\'s settings, then uninstall Content - ScriptureLinks.',
+                'warning'
+            );
+
+            return;
+        }
+
+        try {
+            $installer = new Installer();
+            $installer->setDatabase($db);
+            $removed = $installer->uninstall('plugin', (int) $earlier['extension_id']);
+        } catch (\Throwable $e) {
+            $removed = false;
+            Log::add('pkg_cwmscripture: could not uninstall plg_content_scripturelinks — ' . $e->getMessage(), Log::WARNING, 'jerror');
+        }
+
+        $app->enqueueMessage(
+            $removed
+                ? 'The scripture content plugin is now CWM Scripture. Its settings were carried over, with {bible} tags still handled, '
+                    . 'and the earlier Content - ScriptureLinks plugin was removed.'
+                : 'The scripture content plugin is now CWM Scripture, and its settings were carried over. The earlier '
+                    . 'Content - ScriptureLinks plugin is disabled but could not be removed; uninstall it from Extensions: Manage.',
+            $removed ? 'message' : 'warning'
+        );
+    }
+
+    /**
+     * Whether an extension's manifest cache names a CWM namespace.
+     *
+     * @param   string  $manifestCache  The `manifest_cache` JSON from `#__extensions`
+     *
+     * @return  bool
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function isCwmBuild(string $manifestCache): bool
+    {
+        $cache = json_decode($manifestCache, true);
+
+        return \is_array($cache)
+            && \is_string($cache['namespace'] ?? null)
+            && str_starts_with(ltrim($cache['namespace'], '\\'), 'CWM\\');
     }
 
     /**
@@ -198,6 +326,7 @@ return new class () implements InstallerScriptInterface {
 
             // Everything this package removes; anything left is someone else's.
             $remaining = ConsumerRegistry::installedExcluding([
+                ['element' => 'cwmscripture',   'type' => 'plugin', 'folder' => 'content'],
                 ['element' => 'scripturelinks', 'type' => 'plugin', 'folder' => 'content'],
                 ['element' => 'cwmscripture',   'type' => 'plugin', 'folder' => 'task'],
             ]);

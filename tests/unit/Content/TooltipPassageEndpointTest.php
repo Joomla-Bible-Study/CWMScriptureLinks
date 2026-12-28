@@ -18,16 +18,16 @@
  * catalog can't be read, so only the default version (kjv) is offered. GDPR
  * mode keeps the factory on the local provider, so no test reaches the network.
  *
- * @package    CWM.ScriptureLinks.Tests
+ * @package    CWM.Plugin.Content.Cwmscripture.Tests
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  *
  * @since  1.2.20
  */
 
-namespace CWM\ScriptureLinks\Tests\Content;
+namespace CWM\Plugin\Content\Cwmscripture\Tests\Content;
 
-use CWM\Plugin\Content\ScriptureLinks\Extension\ScriptureLinks;
+use CWM\Plugin\Content\Cwmscripture\Extension\Cwmscripture as ContentPlugin;
 use Joomla\CMS\Log\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -87,7 +87,7 @@ final class TooltipPassageEndpointTest extends TestCase
             }
         };
 
-        $class  = new \ReflectionClass(ScriptureLinks::class);
+        $class  = new \ReflectionClass(ContentPlugin::class);
         $plugin = $class->newInstance(null, ['params' => ['default_version' => 'kjv', 'gdpr_mode' => 1]]);
 
         ob_start();

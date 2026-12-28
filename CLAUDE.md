@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-CWMScriptureLinks is the **canonical scripture library** for the CWM (Christian Web Ministries) ecosystem. It provides Bible text lookup, caching, and rendering as a shared Joomla 5/6 library, plus a content plugin for automatic scripture linking in articles.
+CWM Scripture (this repository, CWMScriptureLinks) is the **canonical scripture library** for the CWM (Christian Web Ministries) ecosystem. It provides Bible text lookup, caching, and rendering as a shared Joomla 5/6 library, plus a content plugin for automatic scripture linking in articles.
 
 **PHP Requirement:** 8.3+ for the shipped code until Proclaim 11 is released, then 8.4, as the CWM extensions move together. Proclaim bundles this package and installs on 8.3, so the two floors move together. Development and CI run on PHP 8.5, and a second CI job runs the tests on 8.3, so don't use anything newer than 8.3: no 8.4 property hooks, asymmetric visibility, `new Foo()->bar()` without parentheses or `array_find()` / `array_any()`, and no 8.5 pipe operator (`|>`), `clone()` with properties or `array_first()` / `array_last()`. PHPUnit stays on 12.5, the last line that runs on 8.3; 13 needs PHP 8.4.1.
 **Joomla:** 5.x / 6.x
@@ -12,7 +12,7 @@ CWMScriptureLinks is the **canonical scripture library** for the CWM (Christian 
 The project packages four Joomla extensions together:
 
 1. **`lib_cwmscripture`** — A Joomla library extension (included as a **git submodule** from [Joomla-Bible-Study/lib_cwmscripture](https://github.com/Joomla-Bible-Study/lib_cwmscripture)) that owns the Bible provider system, scripture parsing, and 3 shared database tables.
-2. **`plg_content_scripturelinks`** (repo root) — A content plugin that replaces `{scripture}` and `{bible}` tags in article content with scripture passages, tooltips or popups, and answers the tooltip's AJAX requests.
+2. **`plg_content_cwmscripture`** (repo root) — A content plugin that replaces `{scripture}` and `{bible}` tags in article content with scripture passages, tooltips or popups, and answers the tooltip's AJAX requests.
 3. **`plg_task_cwmscripture`** — A task plugin that runs the library's deferred background jobs, such as downloading the core Bible translations scheduled during install.
 4. **`plg_system_cwmscripture`** — A system plugin that protects downloaded Bible translations from the uninstall SQL that library versions up to 1.1.4 declared, which Joomla ran on every update (see "Package scriptfile" below). It also serves the translations manager's AJAX actions (`onAjaxCwmscripture`), which the library's `TranslationsManagerActions` implements.
 
@@ -34,39 +34,30 @@ Key components: Bible provider system (Local, GetBible, API.Bible), scripture pa
 
 ### Content Plugin (repo root)
 
-Namespace: `CWM\Plugin\Content\ScriptureLinks`
+Namespace: `CWM\Plugin\Content\Cwmscripture`
 
-- **`src/Extension/ScriptureLinks.php`** — Main plugin class. Subscribes to `onContentPrepare` and `onAjaxScripturelinks`.
-  - **Tag mode** (default): Replaces `{scripture}John 3:16{/scripture}` and `{bible}John 3:16{/bible}` tags. A tag can override the version and the display mode: `{scripture kjv}...{/scripture}` or `{scripture version="web" display="tooltip"}...{/scripture}`.
+- **`src/Extension/Cwmscripture.php`** — Main plugin class, `plg_content_cwmscripture`. Subscribes to `onContentPrepare` and `onAjaxCwmscripture`.
+  - **Tag mode** (default): Replaces `{scripture}John 3:16{/scripture}` tags, and `{bible}John 3:16{/bible}` tags when the `bible_tags` option ("Handle {bible} tags") is on. It is off on new installs, because another extension may own `{bible}`, and on for sites moved from the plugin's earlier element. A tag can override the version and the display mode: `{scripture kjv}...{/scripture}` or `{scripture version="web" display="tooltip"}...{/scripture}`.
   - **Auto-detect mode**: Regex scan for untagged scripture references using the library's `ScriptureHelper::getAbbreviations()`.
   - **Display modes**: tooltip, inline passage text, popup window.
   - If no provider returns text, the reference renders as plain text (`<span class="scripture-ref scripture-unavailable">`). Nothing links to an external Bible site.
-  - **AJAX** goes through `com_ajax` (`plugin=scripturelinks&group=content`) and is dispatched on `action`, never `task`.
+  - **AJAX** goes through `com_ajax` (`plugin=cwmscripture&group=content`) and is dispatched on `action`, never `task`. ⚠️ com_ajax names the event after the plugin, `onAjaxCwmscripture`, and system plugins are always loaded, so the system plugin of the same name hears every request this plugin gets. This plugin answers only `getPassage`; the system plugin answers everything else and skips `getPassage`.
     - `getPassage` answers the scripture tooltip. Site visitors call it, so it is public and read-only, and takes no token. The reference must parse. The version must be the plugin's default or one in the translation catalog.
     - The other actions manage the site's Bible translations, for the translations manager in Proclaim's Admin Center and in this plugin's settings. They live in the library's `CWM\Library\Scripture\Ajax\TranslationsManagerActions`.
-      - **The system plugin hosts them** (`plugin=cwmscripture&group=system`), so turning off this content plugin to stop `{scripture}` tags no longer turns off translation management. The library's field posts there once the system plugin has `onAjaxCwmscripture`, and here before that.
-      - **This plugin forwards them** to the same class for pages that still post here. Remove the forwarding only once every consumer bundles a library whose field posts to the system plugin.
+      - **The system plugin hosts them** (`plugin=cwmscripture&group=system`), so turning off this content plugin to stop `{scripture}` tags doesn't turn off translation management. This plugin doesn't answer them.
       - Before any of them runs, the library requires the administrator application and a user who can open and edit the plugin's settings: `core.manage` and `core.edit` on `com_plugins`. `core.edit` alone would admit Joomla's default Manager group, which inherits it site-wide. See `TranslationsManagerActions::mayManage()`.
-      - They also take a CSRF token, but a token is no permission check: Joomla gives one to every visitor. An action the library doesn't list is "Unknown action", and only `getPassage` is answered here.
+      - They also take a CSRF token, but a token is no permission check: Joomla gives one to every visitor. An action the library doesn't list is "Unknown action".
     - `tests/unit/Content/AjaxDispatcherContractTest.php` checks that every action resolves to a handler, that every URL the plugin registers names an action it handles, and that each endpoint the library's field posts to is an event its plugin subscribes to.
-    - `tests/unit/Content/AjaxAccessTest.php` sends every action through both hosts: the system plugin and this plugin's forwarding. It checks that site visitors (even with the page's token), site users, API requests and administrators without the right are refused, that permitted administrators get through to the token check, and that `getPassage` stays public and stays here.
+    - `tests/unit/Content/AjaxAccessTest.php` sends every action through the system plugin. It checks that site visitors (even with the page's token), site users, API requests and administrators without the right are refused, that permitted administrators get through to the token check, that `getPassage` stays public and stays here, and that each plugin answers nothing for the other's actions.
 - **`services/provider.php`** — Joomla DI service provider registration.
 
 ### Package Manifest (`build/pkg_cwmscripture.xml`)
 
 Wraps all four extensions. The library installs first (order in `<files>` matters).
 
-### Provenance
+### Earlier element
 
-This extension **succeeds** the Joomla 3 ScriptureLinks plugin by Mike Leeper
-(`MLWebTechnologies/ScriptureLinks`, last commit 2015, JED listing last updated
-June 2016). It does not derive from it: the legacy `Plugin/` tree was removed in
-`a28a693`, and **no code from the original ships today** — the scripture engine,
-the tag handling and the provider system were all written here.
-
-That matters when describing the extension. It is a different codebase under a
-different name, targeting Joomla 5/6, with its own update server. Credit for the
-idea belongs upstream; the implementation does not come from there.
+Releases up to 1.2.30 installed the content plugin as `plg_content_scripturelinks`. Another, unrelated extension uses that element too, so nothing here may act on a `plg_content_scripturelinks` unless its `manifest_cache` names a `CWM\` namespace. The library's `ScriptureContentPlugin` makes that check for every consumer. The package installer (`build/script.install.php`, `moveFromEarlierElement()`) moves our earlier plugin's settings and enabled state to `plg_content_cwmscripture`, turns `bible_tags` on, and uninstalls it. Another extension's plugin is left alone.
 
 ## Database Tables
 
