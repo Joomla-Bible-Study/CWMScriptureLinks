@@ -14,6 +14,7 @@
 
     <files>
         <folder plugin="cwmscripture">services</folder>
+        <folder>forms</folder>
         <folder>src</folder>
         <folder>language</folder>
     </files>

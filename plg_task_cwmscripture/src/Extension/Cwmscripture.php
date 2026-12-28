@@ -23,10 +23,10 @@ use Joomla\Event\SubscriberInterface;
 /**
  * Task plugin for background scripture library setup.
  *
- * Runs deferred one-shot jobs scheduled during extension install — notably
- * downloading the core public-domain Bible translations (KJV, WEB, ASV)
- * that consumers like LivingWord rely on.  Keeps the install request
- * short by moving the ~40-second GetBible downloads out of postflight.
+ * Runs the scripture library's background jobs: the one-shot download of the
+ * core public-domain translations (KJV, WEB, ASV) scheduled during install,
+ * which keeps the ~40-second GetBible downloads out of postflight, and the
+ * weekly update of downloaded translations GetBible has since changed.
  *
  * @since  1.1.0
  */
@@ -46,6 +46,11 @@ class Cwmscripture extends CMSPlugin implements SubscriberInterface
             'langConstPrefix' => 'PLG_TASK_CWMSCRIPTURE_DOWNLOAD_CORE',
             'method'          => 'downloadCoreTranslations',
         ],
+        'cwmscripture.updateTranslations' => [
+            'langConstPrefix' => 'PLG_TASK_CWMSCRIPTURE_UPDATE_TRANSLATIONS',
+            'method'          => 'updateTranslations',
+            'form'            => 'updateTranslations',
+        ],
     ];
 
     /**
@@ -64,8 +69,9 @@ class Cwmscripture extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            'onTaskOptionsList' => 'advertiseRoutines',
-            'onExecuteTask'     => 'standardRoutineHandler',
+            'onTaskOptionsList'    => 'advertiseRoutines',
+            'onExecuteTask'        => 'standardRoutineHandler',
+            'onContentPrepareForm' => 'enhanceTaskItemForm',
         ];
     }
 
@@ -133,6 +139,82 @@ class Cwmscripture extends CMSPlugin implements SubscriberInterface
         // failure leaves the row behind for manual retry.
         if ($failures === 0) {
             $this->removeOwnTask($event);
+        }
+
+        return $failures === 0 ? Status::OK : Status::KNOCKOUT;
+    }
+
+    /**
+     * Download again the translations GetBible has changed since they were
+     * downloaded.
+     *
+     * The task's scope option widens it to copies whose version isn't known.
+     * Each download replaces a copy only once the new text is complete, so a
+     * failure leaves the site the copy it had. GDPR mode, or GetBible turned
+     * off, skips the run.
+     *
+     * @param   ExecuteTaskEvent  $event  The task event
+     *
+     * @return  int  Task status code
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function updateTranslations(ExecuteTaskEvent $event): int
+    {
+        @set_time_limit(0);
+
+        $updates  = \CWM\Library\Scripture\Importer\TranslationUpdates::class;
+        $settings = \CWM\Library\Scripture\Helper\ScriptureParamsHelper::class;
+
+        if (!$this->loadImporter() || !class_exists($updates) || !class_exists($settings)) {
+            $this->logTask('The installed scripture library cannot check translation versions; update it to run this task', 'error');
+
+            return Status::KNOCKOUT;
+        }
+
+        $check = $updates::check($settings::getParams());
+
+        if ($check === $updates::SKIPPED) {
+            $this->logTask('Translation updates skipped: GDPR mode is on or GetBible is turned off', 'info');
+
+            return Status::OK;
+        }
+
+        if ($check === $updates::FAILED) {
+            $this->logTask('Could not read GetBible\'s translation versions; nothing was updated', 'warning');
+
+            return Status::KNOCKOUT;
+        }
+
+        $params = $event->getArgument('params');
+        $scope  = \is_object($params) ? (string) ($params->scope ?? 'outdated') : 'outdated';
+
+        $abbreviations = $scope === 'outdated_unknown'
+            ? $updates::needingUpdate()
+            : array_map(static fn (object $row): string => (string) $row->abbreviation, $updates::outdated());
+
+        if ($abbreviations === []) {
+            $this->logTask('Every downloaded translation is the latest GetBible has', 'info');
+
+            return Status::OK;
+        }
+
+        $failures = 0;
+
+        foreach ($abbreviations as $abbr) {
+            try {
+                $count = \CWM\Library\Scripture\Importer\BibleImporter::downloadAndImport($abbr, true);
+            } catch (\Throwable $e) {
+                $count = -1;
+                $this->logTask(\sprintf('Updating "%s" failed: %s', $abbr, $e->getMessage()), 'error');
+            }
+
+            if ($count > 0) {
+                $this->logTask(\sprintf('Updated "%s" (%d verses)', $abbr, $count), 'info');
+            } else {
+                $failures++;
+                $this->logTask(\sprintf('Updating "%s" failed; the copy the site had is still in use', $abbr), 'warning');
+            }
         }
 
         return $failures === 0 ? Status::OK : Status::KNOCKOUT;
