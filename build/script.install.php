@@ -84,7 +84,7 @@ return new class () implements InstallerScriptInterface {
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.0
      */
     private function moveFromEarlierElement(): void
     {
@@ -189,7 +189,7 @@ return new class () implements InstallerScriptInterface {
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.0
      */
     private static function clearEarlierLanguageCache(): void
     {
@@ -209,7 +209,7 @@ return new class () implements InstallerScriptInterface {
      *
      * @return  bool
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.0
      */
     private static function isCwmBuild(string $manifestCache): bool
     {

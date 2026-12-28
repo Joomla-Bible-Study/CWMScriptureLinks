@@ -84,7 +84,7 @@ class Cwmscripture extends CMSPlugin implements SubscriberInterface
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.0
      */
     public function onAjaxCwmscripture(\Joomla\Event\Event $event): void
     {
@@ -297,7 +297,7 @@ class Cwmscripture extends CMSPlugin implements SubscriberInterface
      *
      * @return  string  A PCRE pattern
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.0
      */
     private function tagPattern(): string
     {
