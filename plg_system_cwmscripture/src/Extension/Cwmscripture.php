@@ -190,7 +190,7 @@ final class Cwmscripture extends CMSPlugin implements SubscriberInterface
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.0
      */
     private function loadContentPluginForProclaim(): void
     {

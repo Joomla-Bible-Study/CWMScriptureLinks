@@ -270,7 +270,7 @@ final class AjaxAccessTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.0
      */
     #[DataProvider('managementActions')]
     #[TestDox('The content plugin answers nothing for $action')]
