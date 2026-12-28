@@ -114,6 +114,7 @@ return new class () implements InstallerScriptInterface {
             $db->execute();
 
             $this->scheduleCoreDownload($db);
+            $this->scheduleWeeklyUpdate($db);
             $this->consumer('register');
         } catch (\Throwable $e) {
             Factory::getApplication()->enqueueMessage(
@@ -206,5 +207,91 @@ return new class () implements InstallerScriptInterface {
             ->values(implode(',', $values));
         $db->setQuery($insert);
         $db->execute();
+    }
+
+    /**
+     * Create the weekly "Update Downloaded Translations" task, once per site.
+     *
+     * The plugin's params record that it was created, so a task an admin
+     * deletes is not created again by a later update. It runs at 03:00 UTC,
+     * updating only the translations GetBible has changed.
+     *
+     * @param   \Joomla\Database\DatabaseInterface  $db  Database driver
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function scheduleWeeklyUpdate(\Joomla\Database\DatabaseInterface $db): void
+    {
+        if (!\in_array($db->getPrefix() . 'scheduler_tasks', $db->getTableList(), true)) {
+            return;
+        }
+
+        $query = $db->createQuery()
+            ->select($db->quoteName(['extension_id', 'params']))
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+            ->where($db->quoteName('folder') . ' = ' . $db->quote('task'))
+            ->where($db->quoteName('element') . ' = ' . $db->quote('cwmscripture'));
+        $row = $db->setQuery($query)->loadObject();
+
+        if (!$row) {
+            return;
+        }
+
+        $pluginParams = new \Joomla\Registry\Registry($row->params ?: '{}');
+
+        if ((int) $pluginParams->get('update_task_created', 0) === 1) {
+            return;
+        }
+
+        $query = $db->createQuery()
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__scheduler_tasks'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('cwmscripture.updateTranslations'));
+
+        if ((int) $db->setQuery($query)->loadResult() === 0) {
+            $utc  = new \DateTimeZone('UTC');
+            $now  = new \DateTimeImmutable('now', $utc);
+            $next = $now->modify('tomorrow')->setTime(3, 0);
+
+            $task = (object) [
+                'title'           => 'CWM Scripture: Update Downloaded Translations',
+                'type'            => 'cwmscripture.updateTranslations',
+                'execution_rules' => json_encode([
+                    'rule-type'     => 'interval-days',
+                    'interval-days' => 7,
+                    'exec-day'      => '*',
+                    'exec-time'     => '03:00',
+                ]),
+                'cron_rules'     => json_encode(['type' => 'interval', 'exp' => 'P7D']),
+                'state'          => 1,
+                'last_exit_code' => 0,
+                'next_execution' => $next->format('Y-m-d H:i:s'),
+                'times_executed' => 0,
+                'times_failed'   => 0,
+                'priority'       => 0,
+                'note'           => '',
+                'created'        => $now->format('Y-m-d H:i:s'),
+                'created_by'     => 0,
+                'params'         => json_encode([
+                    'individual_log' => 0,
+                    'notifications'  => ['success_mail' => 0, 'failure_mail' => 0, 'fatal_failure_mail' => 0, 'orphan_mail' => 0],
+                    'scope'          => 'outdated',
+                ]),
+            ];
+
+            $db->insertObject('#__scheduler_tasks', $task);
+        }
+
+        $pluginParams->set('update_task_created', 1);
+
+        $db->setQuery(
+            $db->createQuery()
+                ->update($db->quoteName('#__extensions'))
+                ->set($db->quoteName('params') . ' = ' . $db->quote($pluginParams->toString()))
+                ->where($db->quoteName('extension_id') . ' = ' . (int) $row->extension_id)
+        )->execute();
     }
 };
