@@ -103,6 +103,20 @@ if (!interface_exists(\Joomla\Event\SubscriberInterface::class)) {
 
 // The event com_ajax dispatches. At runtime it is an AjaxEvent, which can
 // collect results; the stub keeps what the plugin adds.
+// PluginHelper records the plugins loaded with importPlugin(), and
+// isEnabled() answers from $enabled, a list of "type/element" pairs.
+if (!class_exists(\Joomla\CMS\Plugin\PluginHelper::class)) {
+    eval('
+        namespace Joomla\CMS\Plugin;
+        class PluginHelper {
+            public static array $enabled  = [];
+            public static array $imported = [];
+            public static function isEnabled($type, $plugin = null): bool { return \\in_array($type . "/" . $plugin, self::$enabled, true); }
+            public static function importPlugin($type, $plugin = null, $autocreate = true, $dispatcher = null): void { self::$imported[] = $type . "/" . $plugin; }
+        }
+    ');
+}
+
 if (!class_exists(\Joomla\Event\Event::class)) {
     eval('
         namespace Joomla\Event;
