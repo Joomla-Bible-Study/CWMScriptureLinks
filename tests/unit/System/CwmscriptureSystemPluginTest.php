@@ -22,6 +22,7 @@
 namespace CWM\Plugin\Content\Cwmscripture\Tests\System;
 
 use CWM\Plugin\System\Cwmscripture\Extension\Cwmscripture;
+use Joomla\CMS\Plugin\PluginHelper;
 use PHPUnit\Framework\TestCase;
 
 class CwmscriptureSystemPluginTest extends TestCase
@@ -152,6 +153,99 @@ SQL;
             'The interactive sweep is additive, not replaced: it also covers routes '
             . 'that never reach Installer::install().'
         );
+    }
+
+    /**
+     * On Proclaim's site pages the system plugin loads the CWM Scripture
+     * content plugin, so a Proclaim that loads it by its earlier element still
+     * gets {scripture} tags rendered. Other pages, and the administrator, are
+     * left alone.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testContentPluginIsLoadedForProclaimSitePages(): void
+    {
+        $route = static function (string $client, string $option): array {
+            PluginHelper::$imported = [];
+
+            $app = new class ($client, $option) {
+                /**
+                 * Hold the client and the option.
+                 *
+                 * @param   string  $client  The application's client
+                 * @param   string  $option  The request's option
+                 *
+                 * @since   __DEPLOY_VERSION__
+                 */
+                public function __construct(private string $client, private string $option)
+                {
+                }
+
+                /**
+                 * Whether this is the given client.
+                 *
+                 * @param   string  $name  The client
+                 *
+                 * @return  bool
+                 *
+                 * @since   __DEPLOY_VERSION__
+                 */
+                public function isClient(string $name): bool
+                {
+                    return $name === $this->client;
+                }
+
+                /**
+                 * The request input.
+                 *
+                 * @return  object
+                 *
+                 * @since   __DEPLOY_VERSION__
+                 */
+                public function getInput(): object
+                {
+                    return new class ($this->option) {
+                        /**
+                         * Hold the option.
+                         *
+                         * @param   string  $option  The request's option
+                         *
+                         * @since   __DEPLOY_VERSION__
+                         */
+                        public function __construct(private string $option)
+                        {
+                        }
+
+                        /**
+                         * The option, for any name asked.
+                         *
+                         * @param   string  $name     The parameter
+                         * @param   string  $default  Its default
+                         *
+                         * @return  string
+                         *
+                         * @since   __DEPLOY_VERSION__
+                         */
+                        public function getCmd(string $name, string $default = ''): string
+                        {
+                            return $name === 'option' ? $this->option : $default;
+                        }
+                    };
+                }
+            };
+
+            $plugin = (new \ReflectionClass(Cwmscripture::class))->newInstanceWithoutConstructor();
+            $plugin->setApplication($app);
+            $plugin->onAfterRoute();
+
+            return PluginHelper::$imported;
+        };
+
+        self::assertSame(['content/cwmscripture'], $route('site', 'com_proclaim'));
+        self::assertSame([], $route('site', 'com_content'));
+        self::assertSame([], $route('administrator', 'com_proclaim'));
     }
 
     /**
