@@ -31,6 +31,7 @@ final class CwmscriptureTaskPluginTest extends TestCase
         $this->assertArrayHasKey('onExecuteTask', $events);
         $this->assertSame('advertiseRoutines', $events['onTaskOptionsList']);
         $this->assertSame('standardRoutineHandler', $events['onExecuteTask']);
+        $this->assertSame('enhanceTaskItemForm', $events['onContentPrepareForm'] ?? null, 'The update task has a form, which TaskPluginTrait adds on this event');
     }
 
     public function testTasksMapDeclaresDownloadCoreTranslationsType(): void
@@ -71,5 +72,39 @@ final class CwmscriptureTaskPluginTest extends TestCase
 
         $this->assertTrue($loadImporter->isPrivate());
         $this->assertSame('bool', (string) $loadImporter->getReturnType());
+    }
+
+    /**
+     * The update routine is declared with its method and form, and the form
+     * file it names ships with a scope option defaulting to outdated only.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testUpdateTranslationsRoutineAndForm(): void
+    {
+        $map   = (new \ReflectionClass(Cwmscripture::class))->getConstant('TASKS_MAP');
+        $entry = $map['cwmscripture.updateTranslations'] ?? null;
+
+        $this->assertIsArray($entry);
+        $this->assertSame('PLG_TASK_CWMSCRIPTURE_UPDATE_TRANSLATIONS', $entry['langConstPrefix']);
+        $this->assertSame('updateTranslations', $entry['method']);
+        $this->assertTrue((new \ReflectionMethod(Cwmscripture::class, 'updateTranslations'))->isPrivate());
+
+        $root = \dirname(__DIR__, 3) . '/plg_task_cwmscripture';
+        $form = simplexml_load_file($root . '/forms/' . $entry['form'] . '.xml');
+
+        $this->assertNotFalse($form);
+        $scope = $form->xpath('//field[@name="scope"]')[0] ?? null;
+        $this->assertNotNull($scope);
+        $this->assertSame('outdated', (string) $scope['default']);
+        $this->assertStringContainsString('<folder>forms</folder>', (string) file_get_contents($root . '/cwmscripture.xml'));
+
+        $strings = (string) file_get_contents($root . '/language/en-GB/en-GB.plg_task_cwmscripture.ini');
+
+        foreach (['_TITLE', '_DESC', '_SCOPE_LABEL', '_SCOPE_OUTDATED', '_SCOPE_OUTDATED_UNKNOWN'] as $suffix) {
+            $this->assertStringContainsString('PLG_TASK_CWMSCRIPTURE_UPDATE_TRANSLATIONS' . $suffix . '=', $strings);
+        }
     }
 }
