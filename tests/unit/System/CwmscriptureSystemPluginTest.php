@@ -163,7 +163,7 @@ SQL;
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.0
      */
     public function testContentPluginIsLoadedForProclaimSitePages(): void
     {
@@ -177,7 +177,7 @@ SQL;
                  * @param   string  $client  The application's client
                  * @param   string  $option  The request's option
                  *
-                 * @since   __DEPLOY_VERSION__
+                 * @since   1.3.0
                  */
                 public function __construct(private string $client, private string $option)
                 {
@@ -190,7 +190,7 @@ SQL;
                  *
                  * @return  bool
                  *
-                 * @since   __DEPLOY_VERSION__
+                 * @since   1.3.0
                  */
                 public function isClient(string $name): bool
                 {
@@ -202,7 +202,7 @@ SQL;
                  *
                  * @return  object
                  *
-                 * @since   __DEPLOY_VERSION__
+                 * @since   1.3.0
                  */
                 public function getInput(): object
                 {
@@ -212,7 +212,7 @@ SQL;
                          *
                          * @param   string  $option  The request's option
                          *
-                         * @since   __DEPLOY_VERSION__
+                         * @since   1.3.0
                          */
                         public function __construct(private string $option)
                         {
@@ -226,7 +226,7 @@ SQL;
                          *
                          * @return  string
                          *
-                         * @since   __DEPLOY_VERSION__
+                         * @since   1.3.0
                          */
                         public function getCmd(string $name, string $default = ''): string
                         {
