@@ -11,6 +11,7 @@ namespace CWM\Plugin\System\Cwmscripture\Extension;
 use CWM\Library\Scripture\Ajax\TranslationsManagerActions;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
 
@@ -76,7 +77,8 @@ final class Cwmscripture extends CMSPlugin implements SubscriberInterface
         return [
             // Fires while an administrator is on com_installer, before they
             // click Update. Covers the interactive path, including routes that
-            // never reach Installer::install() at all.
+            // never reach Installer::install() at all. On the site it loads
+            // the content plugin for Proclaim's pages.
             'onAfterRoute' => 'onAfterRoute',
 
             // ⚠️ The headless paths, which the gated handler above cannot
@@ -148,7 +150,8 @@ final class Cwmscripture extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Disarm the legacy uninstall SQL while the admin is in the installer.
+     * Disarm the legacy uninstall SQL while the admin is in the installer, and
+     * load the content plugin for Proclaim's site pages.
      *
      * @return  void
      *
@@ -157,6 +160,12 @@ final class Cwmscripture extends CMSPlugin implements SubscriberInterface
     public function onAfterRoute(): void
     {
         $app = $this->getApplication();
+
+        if ($app->isClient('site')) {
+            $this->loadContentPluginForProclaim();
+
+            return;
+        }
 
         if (!$app->isClient('administrator')) {
             return;
@@ -167,6 +176,29 @@ final class Cwmscripture extends CMSPlugin implements SubscriberInterface
         }
 
         $this->disarmLegacyScriptureUninstallSql();
+    }
+
+    /**
+     * Load the CWM Scripture content plugin on Proclaim's site pages.
+     *
+     * Proclaim releases before the content plugin's rename load it by its
+     * earlier element before preparing a message's text, so with only the
+     * renamed plugin installed their {scripture} tags would stay unrendered.
+     * Loading it here, for com_proclaim's site requests, means any Proclaim
+     * finds it when it triggers onContentPrepare. Joomla loads a plugin once,
+     * so a Proclaim that loads it itself is unaffected.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function loadContentPluginForProclaim(): void
+    {
+        if ($this->getApplication()->getInput()->getCmd('option', '') !== 'com_proclaim') {
+            return;
+        }
+
+        PluginHelper::importPlugin('content', 'cwmscripture');
     }
 
     /**
