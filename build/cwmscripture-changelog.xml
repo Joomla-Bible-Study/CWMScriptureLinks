@@ -25,6 +25,27 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.3.0                                                    -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.3.0</version>
+        <date>2026-12-28</date>
+        <change>
+            <item>The content plugin is now Content - CWM Scripture. Updating moves your settings to it and removes the earlier Content - ScriptureLinks plugin.</item>
+            <item>Each Bible translation is listed once, and a passage comes from the best copy of its translation.</item>
+            <item>Includes CWM Scripture library 1.1.35.</item>
+        </change>
+        <addition>
+            <item>{bible} tags have their own option, Handle {bible} tags. It stays on for sites that update and is off on new installs.</item>
+        </addition>
+        <fix>
+            <item>Scripture popovers keep their Bootstrap look when other CSS on the page targets every popover.</item>
+        </fix>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.2.30                                                   -->
     <!-- ============================================================ -->
     <changelog>
