@@ -166,6 +166,10 @@ return new class () implements InstallerScriptInterface {
             Log::add('pkg_cwmscripture: could not uninstall plg_content_scripturelinks — ' . $e->getMessage(), Log::WARNING, 'jerror');
         }
 
+        if ($removed) {
+            self::clearEarlierLanguageCache();
+        }
+
         $app->enqueueMessage(
             $removed
                 ? 'The scripture content plugin is now CWM Scripture. Its settings were carried over, with {bible} tags still handled, '
@@ -174,6 +178,28 @@ return new class () implements InstallerScriptInterface {
                     . 'Content - ScriptureLinks plugin is disabled but could not be removed; uninstall it from Extensions: Manage.',
             $removed ? 'message' : 'warning'
         );
+    }
+
+    /**
+     * Delete the earlier content plugin's compiled language strings.
+     *
+     * Joomla caches each language file it loads under cache/language, named
+     * after the extension's folder. Uninstalling the plugin leaves those
+     * behind; nothing reads them once it's gone, but they are its files.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private static function clearEarlierLanguageCache(): void
+    {
+        foreach ([JPATH_ADMINISTRATOR . '/cache/language', JPATH_SITE . '/cache/language'] as $folder) {
+            foreach (glob($folder . '/plugins-content-scripturelinks-*') ?: [] as $file) {
+                if (is_file($file)) {
+                    @unlink($file);
+                }
+            }
+        }
     }
 
     /**
