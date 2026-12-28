@@ -1,9 +1,9 @@
 <?php
 
 /**
- * CWM ScriptureLinks — Installation Script
+ * CWM Scripture content plugin — Installation Script
  *
- * @package    CWM.Plugin.Content.ScriptureLinks
+ * @package    CWM.Plugin.Content.Cwmscripture
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
@@ -21,14 +21,13 @@ return new class () implements InstallerScriptInterface {
     /**
      * Called after install/update.
      *
-     * Auto-enables the plugin so the library's Translations Manager admin UI
-     * (which dispatches via com_ajax → onAjaxScripturelinks) has a live event
-     * subscriber.  Joomla only routes plugin events to enabled plugins, and
-     * without this the admin catalog list appears empty on fresh installs.
+     * Enables the plugin on a fresh install, as Joomla installs plugins
+     * disabled. An update leaves it as the administrator set it. A site
+     * moving from the plugin's earlier element gets that plugin's settings and
+     * enabled state from the package's installer afterwards.
      *
-     * This does NOT activate any runtime behaviour against existing content —
-     * onContentPrepare only acts on articles that explicitly contain
-     * {scripture} / {bible} tags.
+     * Enabling acts on no existing content until it has {scripture} tags, or
+     * {bible} tags with that option on, unless auto mode is chosen.
      *
      * @param   string            $type     Install type
      * @param   InstallerAdapter  $adapter  The installer adapter
@@ -43,6 +42,25 @@ return new class () implements InstallerScriptInterface {
             return true;
         }
 
+        if ($type === 'install' || $type === 'discover_install') {
+            $this->enable();
+        }
+
+        // Declare our dependency on lib_cwmscripture
+        $this->consumer('register');
+
+        return true;
+    }
+
+    /**
+     * Enable this plugin.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function enable(): void
+    {
         try {
             $db    = Factory::getContainer()->get(DatabaseInterface::class);
             $query = $db->createQuery()
@@ -50,17 +68,12 @@ return new class () implements InstallerScriptInterface {
                 ->set($db->quoteName('enabled') . ' = 1')
                 ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
                 ->where($db->quoteName('folder') . ' = ' . $db->quote('content'))
-                ->where($db->quoteName('element') . ' = ' . $db->quote('scripturelinks'));
+                ->where($db->quoteName('element') . ' = ' . $db->quote('cwmscripture'));
             $db->setQuery($query);
             $db->execute();
         } catch (\Throwable) {
             // Silent — plugin row may not exist yet during discover install.
         }
-
-        // Declare our dependency on lib_cwmscripture
-        $this->consumer('register');
-
-        return true;
     }
 
     public function preflight(string $type, InstallerAdapter $adapter): bool
@@ -113,11 +126,11 @@ return new class () implements InstallerScriptInterface {
 
         // Not one dynamic call: unregister() takes no display name.
         if ($action === 'register') {
-            $registry->register('scripturelinks', 'plugin', 'content', 'Scripture Links (plg_content_scripturelinks)');
+            $registry->register('cwmscripture', 'plugin', 'content', 'CWM Scripture (plg_content_cwmscripture)');
 
             return;
         }
 
-        $registry->unregister('scripturelinks', 'plugin', 'content');
+        $registry->unregister('cwmscripture', 'plugin', 'content');
     }
 };

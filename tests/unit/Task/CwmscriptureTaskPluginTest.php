@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    CWM.ScriptureLinks.Tests
+ * @package    CWM.Plugin.Content.Cwmscripture.Tests
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  */
 
-namespace CWM\ScriptureLinks\Tests\Task;
+namespace CWM\Plugin\Content\Cwmscripture\Tests\Task;
 
 use CWM\Plugin\Task\Cwmscripture\Extension\Cwmscripture;
 use PHPUnit\Framework\Attributes\CoversClass;

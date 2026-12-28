@@ -18,7 +18,7 @@
                 {
                     "type": "plugin",
                     "group": "content",
-                    "element": "scripturelinks"
+                    "element": "cwmscripture"
                 },
                 {
                     "type": "plugin",
@@ -37,14 +37,14 @@
     "autoload": {
         "psr-4": {
             "CWM\\Library\\Scripture\\": "libraries/lib_cwmscripture/src/",
-            "CWM\\Plugin\\Content\\ScriptureLinks\\": "src/",
+            "CWM\\Plugin\\Content\\Cwmscripture\\": "src/",
             "CWM\\Plugin\\Task\\Cwmscripture\\": "plg_task_cwmscripture/src/",
             "CWM\\Plugin\\System\\Cwmscripture\\": "plg_system_cwmscripture/src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "CWM\\ScriptureLinks\\Tests\\": "tests/unit/"
+            "CWM\\Plugin\\Content\\Cwmscripture\\Tests\\": "tests/unit/"
         }
     },
     "scripts": {

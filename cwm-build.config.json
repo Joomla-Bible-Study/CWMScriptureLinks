@@ -9,7 +9,7 @@
         "package": "build/pkg_cwmscripture.xml",
         "extensions": []
     },
-    "_schemaReplay_comment": "Deliberately absent. This repository ships no SQL at all \u2014 no .sql files, and none of scripturelinks.xml, the two plugin manifests or the package manifest declares <sql> or <schemapath>. The only <schemapath> anywhere in the tree belongs to libraries/lib_cwmscripture, a git submodule whose migrations are committed in that repository and gated by cwm-schema-replay there. Replaying them from here would run another project's code and duplicate its gate \u2014 the same ownership line vendor:check draws. Add a schemaReplay block if this repository ever ships a <schemapath> of its own.",
+    "_schemaReplay_comment": "Deliberately absent. This repository ships no SQL at all \u2014 no .sql files, and none of cwmscripture.xml, the two plugin manifests or the package manifest declares <sql> or <schemapath>. The only <schemapath> anywhere in the tree belongs to libraries/lib_cwmscripture, a git submodule whose migrations are committed in that repository and gated by cwm-schema-replay there. Replaying them from here would run another project's code and duplicate its gate \u2014 the same ownership line vendor:check draws. Add a schemaReplay block if this repository ever ships a <schemapath> of its own.",
     "build": {
         "command":    "cwm-package",
         "outputGlob": "build/dist/pkg_cwmscripture-*.zip"
@@ -31,11 +31,11 @@
             },
             {
                 "type":       "inline",
-                "outputName": "plg_content_scripturelinks.zip",
+                "outputName": "plg_content_cwmscripture.zip",
                 "config": {
                     "outputDir":  "build/dist",
-                    "outputName": "plg_content_scripturelinks.zip",
-                    "manifest":   "scripturelinks.xml",
+                    "outputName": "plg_content_cwmscripture.zip",
+                    "manifest":   "cwmscripture.xml",
                     "scriptFile": "script.php",
                     "sources": [
                         { "from": "src",      "to": "src" },
@@ -83,7 +83,7 @@
                 "pkg_cwmscripture.xml",
                 "script.install.php",
                 "lib_cwmscripture.zip",
-                "plg_content_scripturelinks.zip",
+                "plg_content_cwmscripture.zip",
                 "plg_task_cwmscripture.zip",
                 "plg_system_cwmscripture.zip"
             ]
@@ -91,7 +91,7 @@
     },
     "_languages_comment": "cwm-sync-languages keeps each protected term as written in every language: it masks the term before translation and rejects a translation that drops it. Machine translation had renamed ScriptureLinks and Proclaim in plugin titles and messages. Needs a cwm-build-tools with protectedTerms; older versions ignore the key.",
     "languages": {
-        "protectedTerms": ["Proclaim", "CWM", "ScriptureLinks", "Scripture Links"]
+        "protectedTerms": ["Proclaim", "CWM", "CWM Scripture"]
     },
     "ars": {
         "endpoint": "https://www.christianwebministries.org",

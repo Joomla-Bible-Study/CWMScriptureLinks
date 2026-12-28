@@ -24,7 +24,7 @@ use Joomla\Event\SubscriberInterface;
  *
  * The second job came later and is the short one: the library's
  * TranslationsManagerActions does the work, and this plugin only routes
- * com_ajax to it. It used to be the ScriptureLinks content plugin's job, but a
+ * com_ajax to it. It used to be the content plugin's job, but a
  * site that turns off `{scripture}` tags turned off translation management
  * with it, Proclaim's Admin Center included. The package's installer enables
  * this plugin, and nothing about tags touches it.
@@ -118,6 +118,10 @@ final class Cwmscripture extends CMSPlugin implements SubscriberInterface
      * com_plugins. That matters here, because a system plugin loads on the
      * site and in the API as well.
      *
+     * The content plugin shares this event's name, as com_ajax names it after
+     * the plugin, and answers `getPassage`, the scripture tooltip; this one
+     * leaves that action to it.
+     *
      * @param   Event  $event  com_ajax's event, whose result the result-wrapped actions add to
      *
      * @return  void
@@ -126,11 +130,17 @@ final class Cwmscripture extends CMSPlugin implements SubscriberInterface
      */
     public function onAjaxCwmscripture(Event $event): void
     {
-        $app = $this->getApplication() ?? Factory::getApplication();
+        $app    = $this->getApplication() ?? Factory::getApplication();
+        $action = $app->getInput()->getCmd('action', '');
+
+        // The content plugin of the same name answers the scripture tooltip.
+        if ($action === 'getPassage') {
+            return;
+        }
 
         (new TranslationsManagerActions())->handle(
             $app,
-            $app->getInput()->getCmd('action', ''),
+            $action,
             static function (array $result) use ($event): void {
                 $event->addResult($result);
             }

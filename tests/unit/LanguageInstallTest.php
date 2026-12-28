@@ -13,14 +13,14 @@
  * A folder must also be named for a tag a Joomla language pack uses: Norwegian
  * sat in no-NO, while Joomla's Norwegian (Bokmål) pack is nb-NO.
  *
- * @package    CWM.ScriptureLinks.Tests
+ * @package    CWM.Plugin.Content.Cwmscripture.Tests
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  *
  * @since  1.2.24
  */
 
-namespace CWM\ScriptureLinks\Tests;
+namespace CWM\Plugin\Content\Cwmscripture\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +39,7 @@ final class LanguageInstallTest extends TestCase
      * @since 1.2.24
      */
     private const array MANIFESTS = [
-        'scripturelinks.xml',
+        'cwmscripture.xml',
         'plg_system_cwmscripture/cwmscripture.xml',
         'plg_task_cwmscripture/cwmscripture.xml',
     ];

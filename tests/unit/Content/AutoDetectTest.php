@@ -1,15 +1,15 @@
 <?php
 
 /**
- * @package     CWM.Plugin.Content.ScriptureLinks
+ * @package     CWM.Plugin.Content.Cwmscripture
  * @copyright   (C) 2026 CWM Team All rights reserved
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
  */
 
-namespace CWM\ScriptureLinks\Tests\Content;
+namespace CWM\Plugin\Content\Cwmscripture\Tests\Content;
 
 use CWM\Library\Scripture\Helper\ScriptureHelper;
-use CWM\Plugin\Content\ScriptureLinks\Extension\ScriptureLinks;
+use CWM\Plugin\Content\Cwmscripture\Extension\Cwmscripture as ContentPlugin;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 
@@ -40,7 +40,7 @@ final class AutoDetectTest extends TestCase
     {
         $found = [];
 
-        return (new \ReflectionMethod(ScriptureLinks::class, 'linkReferences'))->invoke(
+        return (new \ReflectionMethod(ContentPlugin::class, 'linkReferences'))->invoke(
             null,
             $text,
             $bookNames,
@@ -222,7 +222,7 @@ final class AutoDetectTest extends TestCase
     #[TestDox('The names looked for include the site language\'s')]
     public function testBookNamesIncludeTheSiteLanguage(): void
     {
-        $names = (new \ReflectionMethod(ScriptureLinks::class, 'bookNames'))->invoke(null);
+        $names = (new \ReflectionMethod(ContentPlugin::class, 'bookNames'))->invoke(null);
 
         // The library keeps its English names lower-cased, as it compares them.
         $this->assertContains('john', $names);

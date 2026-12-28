@@ -1,4 +1,4 @@
-# CWM Scripture Links
+# CWM Scripture
 
 Content plugin for automatic scripture linking in Joomla 5/6 articles.
 
@@ -6,7 +6,7 @@ Content plugin for automatic scripture linking in Joomla 5/6 articles.
 
 The `pkg_cwmscripture` package installs four extensions:
 
-- **Content Plugin (`plg_content_scripturelinks`)** — Replaces `{scripture}` and `{bible}` tags in Joomla articles with scripture passages, tooltips or popups
+- **Content Plugin (`plg_content_cwmscripture`)** — Replaces `{scripture}` and `{bible}` tags in Joomla articles with scripture passages, tooltips or popups
 - **Library (`lib_cwmscripture`)** — Included as a [git submodule](https://github.com/Joomla-Bible-Study/lib_cwmscripture) providing Bible text lookup, caching, and rendering
 - **Task Plugin (`plg_task_cwmscripture`)** — Runs the library's deferred background jobs, such as downloading the core Bible translations after install
 - **System Plugin (`plg_system_cwmscripture`)** — Protects downloaded Bible translations during library updates. Keep it enabled.
