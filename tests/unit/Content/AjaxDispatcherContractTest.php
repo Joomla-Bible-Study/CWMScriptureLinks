@@ -17,17 +17,17 @@
  * needs: com_ajax names its event after the URL's `plugin`, so each URL the
  * library's field posts to must match an event a plugin subscribes to.
  *
- * @package    CWM.ScriptureLinks.Tests
+ * @package    CWM.Plugin.Content.Cwmscripture.Tests
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  *
  * @since  1.2.14
  */
 
-namespace CWM\ScriptureLinks\Tests\Content;
+namespace CWM\Plugin\Content\Cwmscripture\Tests\Content;
 
 use CWM\Library\Scripture\Ajax\TranslationsManagerActions;
-use CWM\Plugin\Content\ScriptureLinks\Extension\ScriptureLinks;
+use CWM\Plugin\Content\Cwmscripture\Extension\Cwmscripture as ContentPlugin;
 use CWM\Plugin\System\Cwmscripture\Extension\Cwmscripture;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
@@ -57,8 +57,8 @@ final class AjaxDispatcherContractTest extends TestCase
     }
 
     /**
-     * Every action the content plugin answers: its own getPassage, and the
-     * translations manager's actions it forwards.
+     * Every action the content plugin answers: getPassage, the scripture
+     * tooltip. The system plugin answers the translations manager's actions.
      *
      * @return  list<string>  The action names
      *
@@ -66,7 +66,7 @@ final class AjaxDispatcherContractTest extends TestCase
      */
     private static function contentPluginActions(): array
     {
-        return ['getPassage', ...TranslationsManagerActions::RESULT_ACTIONS, ...array_keys(TranslationsManagerActions::JSON_ACTIONS)];
+        return ['getPassage'];
     }
 
     /**
@@ -120,7 +120,7 @@ final class AjaxDispatcherContractTest extends TestCase
     #[TestDox('⚠️ Every com_ajax URL the plugin registers names an action the dispatcher handles')]
     public function testRegisteredUrlsNameHandledActions(): void
     {
-        $urls = self::ajaxUrls((string) (new \ReflectionClass(ScriptureLinks::class))->getFileName());
+        $urls = self::ajaxUrls((string) (new \ReflectionClass(ContentPlugin::class))->getFileName());
         self::assertNotEmpty($urls, 'The tooltip URL, at least, should have been found');
 
         foreach ($urls as $url) {
@@ -145,10 +145,17 @@ final class AjaxDispatcherContractTest extends TestCase
     {
         // Read by path: loading the field needs Joomla's form classes.
         $library = \dirname((string) (new \ReflectionClass(TranslationsManagerActions::class))->getFileName(), 2);
-        $hosts   = ['system' => Cwmscripture::class, 'content' => ScriptureLinks::class];
-        $urls    = self::ajaxUrls($library . '/Field/TranslationsmanagerField.php');
+        $hosts   = ['system' => Cwmscripture::class, 'content' => ContentPlugin::class];
 
-        self::assertCount(2, $urls, 'The field should name the system plugin and the content plugin');
+        // The field's other endpoint names the content plugin's earlier element,
+        // built from a constant, for sites that still have it; this package
+        // doesn't ship that plugin, so only the complete URL is checked here.
+        $urls = array_values(array_filter(
+            self::ajaxUrls($library . '/Field/TranslationsmanagerField.php'),
+            static fn (string $url): bool => !str_ends_with($url, 'plugin=')
+        ));
+
+        self::assertCount(1, $urls, 'The field should name the system plugin');
 
         foreach ($urls as $url) {
             parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);

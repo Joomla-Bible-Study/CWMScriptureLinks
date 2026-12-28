@@ -1,7 +1,7 @@
 <?php
 
 /**
- * PHPUnit bootstrap for CWM ScriptureLinks tests.
+ * PHPUnit bootstrap for CWM Scripture tests.
  *
  * Provides minimal Joomla stubs so plugin classes can be tested without
  * a full Joomla installation.  Mirrors the pattern used by the sibling

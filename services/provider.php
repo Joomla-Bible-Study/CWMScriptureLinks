@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Part of CWM ScriptureLinks Plugin
+ * Part of the CWM Scripture content plugin
  *
- * @package    CWM.Plugin.Content.ScriptureLinks
+ * @package    CWM.Plugin.Content.Cwmscripture
  * @copyright  (C) 2026 CWM Team All rights reserved
  * @license    GNU General Public License version 2 or later; see LICENSE.txt
  * @link       https://www.christianwebministries.org
@@ -11,7 +11,7 @@
 
 \defined('_JEXEC') or die;
 
-use CWM\Plugin\Content\ScriptureLinks\Extension\ScriptureLinks;
+use CWM\Plugin\Content\Cwmscripture\Extension\Cwmscripture;
 use Joomla\CMS\Extension\PluginInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -41,9 +41,9 @@ return new class () implements ServiceProviderInterface {
         $container->set(
             PluginInterface::class,
             function (Container $container) {
-                $plugin = new ScriptureLinks(
+                $plugin = new Cwmscripture(
                     $container->get(DispatcherInterface::class),
-                    (array) PluginHelper::getPlugin('content', 'scripturelinks')
+                    (array) PluginHelper::getPlugin('content', 'cwmscripture')
                 );
                 $plugin->setApplication(Factory::getApplication());
 
