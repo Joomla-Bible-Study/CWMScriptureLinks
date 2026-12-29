@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * Joomla's installer refuses a plugin whose manifest names a folder the
  * zip lacks, and with it the whole package.
  *
- * @since  __DEPLOY_VERSION__
+ * @since  1.3.2
  */
 final class PackageSourcesTest extends TestCase
 {
@@ -26,7 +26,7 @@ final class PackageSourcesTest extends TestCase
      *
      * @return  array<string, array{0: array<string, mixed>}>
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.2
      */
     public static function inlineBuilds(): array
     {
@@ -47,7 +47,7 @@ final class PackageSourcesTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.2
      */
     public function testThePluginBuildsAreFound(): void
     {
@@ -61,7 +61,7 @@ final class PackageSourcesTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.2
      */
     #[DataProvider('inlineBuilds')]
     public function testManifestEntriesArePackaged(array $build): void
