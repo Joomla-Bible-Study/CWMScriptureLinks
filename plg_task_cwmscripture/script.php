@@ -220,7 +220,7 @@ return new class () implements InstallerScriptInterface {
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.1
      */
     private function scheduleWeeklyUpdate(\Joomla\Database\DatabaseInterface $db): void
     {
