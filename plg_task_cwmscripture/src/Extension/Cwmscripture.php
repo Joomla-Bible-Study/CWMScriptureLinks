@@ -157,7 +157,7 @@ class Cwmscripture extends CMSPlugin implements SubscriberInterface
      *
      * @return  int  Task status code
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.1
      */
     private function updateTranslations(ExecuteTaskEvent $event): int
     {
