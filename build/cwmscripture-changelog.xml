@@ -25,6 +25,22 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.3.4                                                    -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.3.4</version>
+        <date>2026-12-29</date>
+        <fix>
+            <item>Downloaded translations are kept up to date with GDPR mode on or GetBible turned off. The weekly update task's description no longer says those settings stop it.</item>
+        </fix>
+        <change>
+            <item>Includes CWM Scripture library 1.1.38.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.3.3                                                    -->
     <!-- ============================================================ -->
     <changelog>
