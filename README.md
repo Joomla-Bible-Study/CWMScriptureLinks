@@ -26,7 +26,7 @@ Download `pkg_cwmscripture-x.x.x.zip` from [Releases](https://github.com/Joomla-
 Included automatically when installing [Proclaim](https://github.com/Joomla-Bible-Study/Proclaim). The library is locked and cannot be disabled while Proclaim is installed.
 
 ### With CWM LivingWord
-Bundled with [CWM LivingWord](https://github.com/Joomla-Bible-Study/CWMLivingWord), which installs it unless an equal or newer copy is already there.
+Bundled with [CWM Reading Plans](https://github.com/Joomla-Bible-Study/CWMReadingPlans), which installs it unless an equal or newer copy is already there.
 
 ## Usage
 
