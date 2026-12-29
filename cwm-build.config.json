@@ -57,6 +57,7 @@
                     "sources": [
                         { "from": "plg_task_cwmscripture/src",      "to": "src" },
                         { "from": "plg_task_cwmscripture/services", "to": "services" },
+                        { "from": "plg_task_cwmscripture/forms",    "to": "forms" },
                         { "from": "plg_task_cwmscripture/language", "to": "language" }
                     ],
                     "excludes": [".git", ".DS_Store", ".idea", "node_modules"]
