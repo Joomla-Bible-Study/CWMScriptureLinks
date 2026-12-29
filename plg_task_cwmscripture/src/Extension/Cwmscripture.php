@@ -150,8 +150,8 @@ class Cwmscripture extends CMSPlugin implements SubscriberInterface
      *
      * The task's scope option widens it to copies whose version isn't known.
      * Each download replaces a copy only once the new text is complete, so a
-     * failure leaves the site the copy it had. GDPR mode, or GetBible turned
-     * off, skips the run.
+     * failure leaves the site the copy it had. GDPR mode and the GetBible
+     * switch don't apply: they govern live passage lookups.
      *
      * @param   ExecuteTaskEvent  $event  The task event
      *
@@ -175,7 +175,7 @@ class Cwmscripture extends CMSPlugin implements SubscriberInterface
         $check = $updates::check($settings::getParams());
 
         if ($check === $updates::SKIPPED) {
-            $this->logTask('Translation updates skipped: GDPR mode is on or GetBible is turned off', 'info');
+            $this->logTask('Translation updates skipped: the scripture library has not added its version columns yet', 'info');
 
             return Status::OK;
         }
