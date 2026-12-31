@@ -569,11 +569,13 @@ class Cwmscripture extends CMSPlugin implements SubscriberInterface
     /**
      * The tooltip's reply for a passage with text.
      *
-     * The tooltip writes the text, copyright and credit into the popover as
-     * HTML. The text is the provider's verse markup, as inline mode prints
-     * it; the copyright is plain text, escaped as inline mode does. The credit
-     * is the one the passage's source asks for, such as API.Bible's linked
-     * credit, as the library's renderer builds it, or empty.
+     * The text is the provider's verse markup, as inline mode prints it. The
+     * copyright is plain text, as the library's result holds it: the library's
+     * tooltip and version switcher write it as a text node, so it is not
+     * escaped here; the plugin escapes it only where it prints HTML itself, in
+     * the inline and popup modes. The credit is the one the passage's source
+     * asks for, such as API.Bible's linked credit, as the library's renderer
+     * builds it, or empty.
      *
      * @param   BiblePassageResult  $result   The passage
      * @param   string              $version  The version asked for
@@ -587,7 +589,7 @@ class Cwmscripture extends CMSPlugin implements SubscriberInterface
         return [
             'success'     => true,
             'text'        => $result->text,
-            'copyright'   => htmlspecialchars($result->copyright),
+            'copyright'   => $result->copyright,
             'credit'      => ScriptureRenderer::creditHtml($result),
             'translation' => $version,
         ];

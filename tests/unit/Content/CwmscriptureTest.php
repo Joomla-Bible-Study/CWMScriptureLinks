@@ -124,8 +124,8 @@ final class CwmscriptureTest extends TestCase
     }
 
     /**
-     * The tooltip's reply keeps the copyright as escaped text and carries the
-     * credit in its own field, which the library's tooltip and version
+     * The tooltip's reply keeps the copyright as plain text, which the library
+     * writes as a text node, and carries the credit in its own field, which the library's tooltip and version
      * switcher show; passages from other sources send an empty credit.
      *
      * @since 1.2.30
@@ -140,9 +140,29 @@ final class CwmscriptureTest extends TestCase
 
         $reply = $method->invoke(null, $credited, 'kjv');
 
-        $this->assertSame('A &amp; B', $reply['copyright']);
+        $this->assertSame('A & B', $reply['copyright']);
         $this->assertStringContainsString('<a href="https://api.bible" target="_blank" rel="noopener">API.Bible</a>', $reply['credit']);
         $this->assertSame('', $method->invoke(null, new BiblePassageResult(text: 'Text', copyright: 'A & B'), 'kjv')['credit']);
+    }
+
+    /**
+     * The tooltip's reply sends the copyright as the provider gave it, markup
+     * characters included; the inline copyright block escapes them where the
+     * plugin prints HTML.
+     *
+     * @return  void
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    public function testTooltipReplyCopyrightIsPlainTextAndInlineBlockEscapesIt(): void
+    {
+        $result = new BiblePassageResult(text: 'Text', copyright: 'Fish & <b>Chips</b>');
+
+        $reply = $this->privateMethod('passageReply')->invoke(null, $result, 'kjv');
+
+        $this->assertSame('Fish & <b>Chips</b>', $reply['copyright']);
+        $this->assertStringContainsString('Fish &amp; &lt;b&gt;Chips&lt;/b&gt;', ScriptureRenderer::copyrightHtml($result));
+        $this->assertStringNotContainsString('<b>', ScriptureRenderer::copyrightHtml($result));
     }
 
     /**
