@@ -25,6 +25,28 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.3.5                                                    -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.3.5</version>
+        <date>2026-12-31</date>
+        <security>
+            <item>Passage lookups answer only versions the site serves, and failed lookups are not cached.</item>
+            <item>Text from API.Bible and Bible Brain is escaped before it is shown.</item>
+            <item>The translations manager sends the API.Bible key and its token in the request body, not the URL.</item>
+            <item>Provider keys are removed from logged and returned errors, and keyed requests no longer follow redirects.</item>
+        </security>
+        <fix>
+            <item>The tooltip shows a translation copyright as plain text.</item>
+        </fix>
+        <change>
+            <item>Includes CWM Scripture library 1.1.39.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.3.4                                                    -->
     <!-- ============================================================ -->
     <changelog>
