@@ -152,7 +152,7 @@ final class CwmscriptureTest extends TestCase
      *
      * @return  void
      *
-     * @since   __DEPLOY_VERSION__
+     * @since   1.3.5
      */
     public function testTooltipReplyCopyrightIsPlainTextAndInlineBlockEscapesIt(): void
     {
