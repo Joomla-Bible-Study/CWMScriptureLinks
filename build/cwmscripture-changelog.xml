@@ -25,6 +25,22 @@
 <changelogs>
 
     <!-- ============================================================ -->
+    <!-- 1.3.6                                                    -->
+    <!-- ============================================================ -->
+    <changelog>
+        <element>pkg_cwmscripture</element>
+        <type>package</type>
+        <version>1.3.6</version>
+        <date>2026-12-31</date>
+        <addition>
+            <item>Settings screens can hide a saved API key, with a Clear saved value tick; the translations manager still offers API.Bible translations while a key is saved.</item>
+        </addition>
+        <change>
+            <item>Includes CWM Scripture library 1.1.40.</item>
+        </change>
+    </changelog>
+
+    <!-- ============================================================ -->
     <!-- 1.3.5                                                    -->
     <!-- ============================================================ -->
     <changelog>
